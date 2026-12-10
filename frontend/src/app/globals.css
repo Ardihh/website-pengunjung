@@ -3,56 +3,67 @@
 @tailwind utilities;
 
 /* ============================================================================
-   Design Tokens "Buku Lapangan Kebun" — PD Agro Selaparang, Lombok Timur
-   Tema tunggal: cerah (light only). Seluruh pasangan teks & latar memenuhi
-   rasio kontras minimal WCAG AA.
+   Design Tokens "Segar, Cerah, Mengundang" — Portal Pengunjung PD Agro Selaparang
+   Tema terang saja (tanpa mode gelap). Seluruh pasangan teks/latar >= WCAG AA.
    ============================================================================ */
 
 :root {
   color-scheme: light;
 
-  /* Permukaan cerah: putih hangat bernuansa daun muda */
-  --bg-kertas: #F7F9F4;
-  --bg-kartu: #FFFFFF;
-  --bg-catatan: #EEF4EA;
-  --border-tanah: #D6E0D0;
-  --border-halus: #E6ECE2;
+  /* Latar & permukaan */
+  --color-bg-primary: #FFFFFF;
+  --color-bg-soft: #F3F8F1;
+  --color-bg-card: #FFFFFF;
+  --color-bg-tint: #E6F2E2;
 
-  /* Teks utama & hierarki baca */
-  --text-utama: #1B2B1F;
-  --text-sekunder: #3F5143;
-  --text-redam: #586A5B;
+  /* Teks */
+  --color-text-primary: #16261B;
+  --color-text-secondary: #4A5D4F;
+  --color-text-inverse: #FFFFFF;
 
-  /* Palet kebun: hijau daun segar, cokelat tanah, aksen kuning matahari */
-  --brand-daun: #2E7D46;
-  --brand-daun-hover: #256A3A;
-  --brand-daun-teks: #21623A;
-  --brand-daun-lembut: #E4F2E6;
+  /* Primer (Hijau Segar) */
+  --color-primary: #2F8F4E;
+  --color-primary-hover: #24723D;
+  --color-primary-text: #226B3A;
+  --color-primary-soft: #E8F5EC;
 
-  --brand-tanah: #9A6436;
-  --brand-tanah-teks: #7A4E2A;
-  --brand-tanah-lembut: #F8EEE3;
+  /* Aksen Hangat (Oranye Matahari) */
+  --color-warm: #F59E3B;
+  --color-warm-soft: #FEF3DF;
+  --color-warm-text: #8F4E06;
 
-  --aksen-matahari: #F2B634;
-  --aksen-matahari-teks: #1B2B1F;
-  --aksen-matahari-lembut: #FEF4D8;
+  /* Aksen Dingin (Biru Air) */
+  --color-water: #3B9AC4;
+  --color-water-soft: #E6F4FA;
+  --color-water-text: #1B6789;
 
-  /* Status semantik */
-  --status-normal-teks: #1F6B37;
-  --status-normal-bg: #E4F4E7;
-  --status-normal-border: #A9D7B3;
+  /* Garis lembut opsional */
+  --color-border: #DCE7D9;
+  --color-border-soft: #EBF2E8;
 
-  --status-perhatian-teks: #8A4A0F;
-  --status-perhatian-bg: #FFF1DE;
-  --status-perhatian-border: #F0C68E;
+  /* Status sensor (hijau, oranye, merah bata) */
+  --color-status-normal-text: #1F6B3B;
+  --color-status-normal-bg: #E6F4EA;
+  --color-status-normal-dot: #2F8F4E;
 
-  --status-bahaya-teks: #A33520;
-  --status-bahaya-bg: #FDE9E4;
-  --status-bahaya-border: #F0B1A2;
+  --color-status-warn-text: #945109;
+  --color-status-warn-bg: #FEF2DE;
+  --color-status-warn-dot: #F59E3B;
 
-  --status-offline-teks: #4C5A4F;
-  --status-offline-bg: #EEF1EC;
-  --status-offline-border: #CDD6CA;
+  --color-status-danger-text: #A5341F;
+  --color-status-danger-bg: #FCE9E4;
+  --color-status-danger-dot: #C44129;
+
+  --color-status-offline-text: #4A5D4F;
+  --color-status-offline-bg: #EEF3EC;
+
+  /* Bayangan lembut satu tingkat */
+  --shadow-card: 0 4px 20px -2px rgba(22, 38, 27, 0.06), 0 1px 4px rgba(22, 38, 27, 0.04);
+  --shadow-float: 0 10px 28px -4px rgba(22, 38, 27, 0.14), 0 2px 8px rgba(22, 38, 27, 0.06);
+
+  /* Overlay gelap tipis di atas foto agar teks putih tetap terbaca */
+  --color-photo-overlay-top: rgba(16, 32, 21, 0.12);
+  --color-photo-overlay-bottom: rgba(16, 32, 21, 0.78);
 }
 
 @layer base {
@@ -61,44 +72,73 @@
   }
 
   body {
-    @apply bg-kertas text-tinta font-sans antialiased;
+    background-color: var(--color-bg-primary);
+    color: var(--color-text-primary);
+    font-family: var(--font-plus-jakarta), system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
   }
 
   ::selection {
-    background-color: var(--aksen-matahari-lembut);
-    color: var(--text-utama);
+    background-color: var(--color-primary-soft);
+    color: var(--color-text-primary);
   }
 
-  h1,
-  h2,
-  h3 {
-    @apply font-serif text-tinta tracking-tight;
-  }
-
-  /* Fokus terlihat jelas untuk aksesibilitas keyboard & screen reader */
   a:focus-visible,
   button:focus-visible,
   input:focus-visible,
   textarea:focus-visible {
-    outline: 2px solid var(--brand-daun);
+    outline: 2px solid var(--color-primary);
     outline-offset: 2px;
   }
 }
 
 @layer utilities {
-  /* Angka sensor tabular agar lebar digit konsisten dan tidak bergeser saat refresh */
   .angka-sensor {
     font-variant-numeric: tabular-nums lining-nums;
     font-feature-settings: "tnum" 1, "lnum" 1;
   }
 
-  /* Target sentuh minimum 44x44px */
   .target-sentuh {
     @apply min-h-sentuh min-w-sentuh;
   }
 
-  /* Garis pemisah tipis khas catatan lapangan */
-  .bingkai-lapangan {
-    @apply border border-garis bg-kartu rounded-xl;
+  .overlay-foto {
+    background: linear-gradient(
+      to bottom,
+      var(--color-photo-overlay-top) 0%,
+      var(--color-photo-overlay-bottom) 100%
+    );
+  }
+}
+
+@keyframes wisataFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animasi-muncul {
+  animation: wisataFadeUp 220ms ease-out both;
+}
+
+/* Hormati preferensi pengguna yang menonaktifkan animasi gerak */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

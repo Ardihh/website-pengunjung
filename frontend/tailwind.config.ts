@@ -9,82 +9,65 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Permukaan kertas & kartu (krem kertas di terang, hijau hutan malam di gelap)
-        kertas: "var(--bg-kertas)",
-        kartu: "var(--bg-kartu)",
-        catatan: "var(--bg-catatan)",
-
-        // Garis tipis pemisah warna tanah muda
-        garis: {
-          DEFAULT: "var(--border-tanah)",
-          halus: "var(--border-halus)",
+        // Latar halaman & permukaan kartu (satu sumber kebenaran via CSS variables)
+        latar: {
+          DEFAULT: "var(--color-bg-primary)",
+          lembut: "var(--color-bg-soft)",
+          kartu: "var(--color-bg-card)",
+          aksen: "var(--color-bg-tint)",
         },
 
-        // Hierarki teks dengan kontras minimal WCAG AA
-        tinta: {
-          DEFAULT: "var(--text-utama)",
-          sekunder: "var(--text-sekunder)",
-          redam: "var(--text-redam)",
+        // Hierarki teks terang dengan kontras minimal WCAG AA
+        teks: {
+          DEFAULT: "var(--color-text-primary)",
+          sekunder: "var(--color-text-secondary)",
+          terbalik: "var(--color-text-inverse)",
         },
 
-        // Warna identitas "Buku Lapangan Kebun"
-        daun: {
-          DEFAULT: "var(--brand-daun)",
-          hover: "var(--brand-daun-hover)",
-          teks: "var(--brand-daun-teks)",
-          lembut: "var(--brand-daun-lembut)",
+        // Warna utama & aksen eco-tourism
+        primer: {
+          DEFAULT: "var(--color-primary)",
+          hover: "var(--color-primary-hover)",
+          teks: "var(--color-primary-text)",
+          lembut: "var(--color-primary-soft)",
         },
-        tanah: {
-          DEFAULT: "var(--brand-tanah)",
-          teks: "var(--brand-tanah-teks)",
-          lembut: "var(--brand-tanah-lembut)",
+        hangat: {
+          DEFAULT: "var(--color-warm)",
+          lembut: "var(--color-warm-soft)",
+          teks: "var(--color-warm-text)",
         },
-        matahari: {
-          DEFAULT: "var(--aksen-matahari)",
-          teks: "var(--aksen-matahari-teks)",
-          lembut: "var(--aksen-matahari-lembut)",
-        },
-
-        // Skala hijau "kebun" untuk komponen lama (Detail, Edukasi, Chat, Kamera)
-        kebun: {
-          50: "#F1F8F2",
-          100: "#DFF0E2",
-          200: "#BFE0C6",
-          300: "#93C9A0",
-          400: "#62AC75",
-          500: "#3F9457",
-          600: "#2E7D46",
-          700: "#256A3A",
-          800: "#1F5530",
-          900: "#1A4528",
-          950: "#0F2918",
+        air: {
+          DEFAULT: "var(--color-water)",
+          lembut: "var(--color-water-soft)",
+          teks: "var(--color-water-text)",
         },
 
-        // Warna status semantik (selalu dipasangkan dengan teks label)
+        // Garis tipis halus bila diperlukan
+        batas: {
+          DEFAULT: "var(--color-border)",
+          halus: "var(--color-border-soft)",
+        },
+
+        // Status sensor (selalu disertai label teks)
         status: {
-          normal: "var(--status-normal-teks)",
-          "normal-bg": "var(--status-normal-bg)",
-          "normal-border": "var(--status-normal-border)",
-          perhatian: "var(--status-perhatian-teks)",
-          "perhatian-bg": "var(--status-perhatian-bg)",
-          "perhatian-border": "var(--status-perhatian-border)",
-          bahaya: "var(--status-bahaya-teks)",
-          "bahaya-bg": "var(--status-bahaya-bg)",
-          "bahaya-border": "var(--status-bahaya-border)",
-          offline: "var(--status-offline-teks)",
-          "offline-bg": "var(--status-offline-bg)",
-          "offline-border": "var(--status-offline-border)",
+          normal: "var(--color-status-normal-text)",
+          "normal-bg": "var(--color-status-normal-bg)",
+          "normal-titik": "var(--color-status-normal-dot)",
+          perhatian: "var(--color-status-warn-text)",
+          "perhatian-bg": "var(--color-status-warn-bg)",
+          "perhatian-titik": "var(--color-status-warn-dot)",
+          bahaya: "var(--color-status-danger-text)",
+          "bahaya-bg": "var(--color-status-danger-bg)",
+          "bahaya-titik": "var(--color-status-danger-dot)",
+          offline: "var(--color-status-offline-text)",
+          "offline-bg": "var(--color-status-offline-bg)",
         },
       },
 
-      boxShadow: {
-        card: "0 1px 2px rgba(27, 43, 31, 0.06), 0 4px 12px rgba(27, 43, 31, 0.05)",
-      },
-
+      // Satu keluarga font sans modern (Plus Jakarta Sans)
       fontFamily: {
-        serif: ["var(--font-fraunces)", "Georgia", "Cambria", "serif"],
         sans: [
-          "var(--font-jakarta)",
+          "var(--font-plus-jakarta)",
           "system-ui",
           "-apple-system",
           "BlinkMacSystemFont",
@@ -93,26 +76,36 @@ const config: Config = {
         ],
       },
 
-      // Skala jarak konsisten untuk buku lapangan (target sentuh minimum 44px)
-      spacing: {
-        sentuh: "2.75rem", // 44px minimum touch target
-        kartu: "1.25rem",  // 20px padding internal kartu
-        bagian: "2.5rem",  // 40px jeda antar bagian
-      },
-
-      // Radius dibatasi maksimal rounded-xl (12px) sesuai panduan desain
+      // Radius lembut 16-24px untuk kartu/gambar dan pill untuk tombol
       borderRadius: {
         none: "0px",
-        sm: "4px",
-        DEFAULT: "6px",
-        md: "6px",
-        lg: "8px",
-        xl: "12px",
+        sm: "8px",
+        DEFAULT: "12px",
+        md: "12px",
+        lg: "16px",
+        xl: "20px",
+        "2xl": "24px",
+        kartu: "16px",
+        gambar: "20px",
+        besar: "24px",
+        pill: "9999px",
+        full: "9999px",
       },
 
-      // Transisi halus 150-250ms tanpa animasi berlebihan
+      // Bayangan lembut satu tingkat
+      boxShadow: {
+        none: "none",
+        kartu: "var(--shadow-card)",
+        mengambang: "var(--shadow-float)",
+      },
+
+      // Target sentuh minimum 44px untuk aksesibilitas HP
+      spacing: {
+        sentuh: "2.75rem",
+      },
+
       transitionDuration: {
-        halus: "180ms",
+        lembut: "200ms",
       },
     },
   },
