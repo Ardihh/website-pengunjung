@@ -4,144 +4,55 @@
 
 /* ============================================================================
    Design Tokens "Buku Lapangan Kebun" — PD Agro Selaparang, Lombok Timur
-   Seluruh pasangan warna teks & latar memenuhi rasio kontras minimal WCAG AA.
+   Tema tunggal: cerah (light only). Seluruh pasangan teks & latar memenuhi
+   rasio kontras minimal WCAG AA.
    ============================================================================ */
 
 :root {
   color-scheme: light;
 
-  /* Permukaan & batas kertas lapangan */
-  --bg-kertas: #F6F1E7;
-  --bg-kartu: #FBF8F1;
-  --bg-catatan: #EDE5D5;
-  --border-tanah: #D4C8B4;
-  --border-halus: #E5DCCB;
+  /* Permukaan cerah: putih hangat bernuansa daun muda */
+  --bg-kertas: #F7F9F4;
+  --bg-kartu: #FFFFFF;
+  --bg-catatan: #EEF4EA;
+  --border-tanah: #D6E0D0;
+  --border-halus: #E6ECE2;
 
   /* Teks utama & hierarki baca */
-  --text-utama: #1F2A1E;
-  --text-sekunder: #455243;
-  --text-redam: #596354;
+  --text-utama: #1B2B1F;
+  --text-sekunder: #3F5143;
+  --text-redam: #586A5B;
 
-  /* Palet kebun: hijau daun tua, cokelat tanah, aksen kuning matahari */
-  --brand-daun: #2F5D3A;
-  --brand-daun-hover: #24492D;
-  --brand-daun-teks: #274F31;
-  --brand-daun-lembut: #E5EFE6;
+  /* Palet kebun: hijau daun segar, cokelat tanah, aksen kuning matahari */
+  --brand-daun: #2E7D46;
+  --brand-daun-hover: #256A3A;
+  --brand-daun-teks: #21623A;
+  --brand-daun-lembut: #E4F2E6;
 
-  --brand-tanah: #8A5A3B;
-  --brand-tanah-teks: #71482E;
-  --brand-tanah-lembut: #F2E9DF;
+  --brand-tanah: #9A6436;
+  --brand-tanah-teks: #7A4E2A;
+  --brand-tanah-lembut: #F8EEE3;
 
-  --aksen-matahari: #E8B64C;
-  --aksen-matahari-teks: #1F2A1E;
-  --aksen-matahari-lembut: #FAF0D7;
+  --aksen-matahari: #F2B634;
+  --aksen-matahari-teks: #1B2B1F;
+  --aksen-matahari-lembut: #FEF4D8;
 
   /* Status semantik */
-  --status-normal-teks: #245030;
-  --status-normal-bg: #E3EFE5;
-  --status-normal-border: #B3CEB8;
+  --status-normal-teks: #1F6B37;
+  --status-normal-bg: #E4F4E7;
+  --status-normal-border: #A9D7B3;
 
-  --status-perhatian-teks: #8B4716;
-  --status-perhatian-bg: #F6E7D6;
-  --status-perhatian-border: #DCB793;
+  --status-perhatian-teks: #8A4A0F;
+  --status-perhatian-bg: #FFF1DE;
+  --status-perhatian-border: #F0C68E;
 
-  --status-bahaya-teks: #9D3822;
-  --status-bahaya-bg: #F8E3DE;
-  --status-bahaya-border: #DFA89B;
+  --status-bahaya-teks: #A33520;
+  --status-bahaya-bg: #FDE9E4;
+  --status-bahaya-border: #F0B1A2;
 
-  --status-offline-teks: #4E564C;
-  --status-offline-bg: #E9E3D6;
-  --status-offline-border: #CFC7B6;
-}
-
-/* Mode gelap alami bernuansa hijau hutan malam (bukan abu-abu atau hitam pekat) */
-.dark,
-[data-theme="dark"] {
-  color-scheme: dark;
-
-  --bg-kertas: #111B13;
-  --bg-kartu: #172419;
-  --bg-catatan: #1E2E20;
-  --border-tanah: #2E4231;
-  --border-halus: #243527;
-
-  --text-utama: #EFEADF;
-  --text-sekunder: #C4CBB9;
-  --text-redam: #9CA894;
-
-  --brand-daun: #3B7248;
-  --brand-daun-hover: #478656;
-  --brand-daun-teks: #8AC897;
-  --brand-daun-lembut: #1B3020;
-
-  --brand-tanah: #B6825F;
-  --brand-tanah-teks: #D9A784;
-  --brand-tanah-lembut: #2B2119;
-
-  --aksen-matahari: #E8B64C;
-  --aksen-matahari-teks: #1F2A1E;
-  --aksen-matahari-lembut: #332B17;
-
-  --status-normal-teks: #97D4A3;
-  --status-normal-bg: #1B3321;
-  --status-normal-border: #305939;
-
-  --status-perhatian-teks: #F0B47C;
-  --status-perhatian-bg: #352516;
-  --status-perhatian-border: #684627;
-
-  --status-bahaya-teks: #F29C89;
-  --status-bahaya-bg: #3A1F1A;
-  --status-bahaya-border: #783A2E;
-
-  --status-offline-teks: #B4BDB0;
-  --status-offline-bg: #1E2A20;
-  --status-offline-border: #334536;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not(.light):not([data-theme="light"]) {
-    color-scheme: dark;
-
-    --bg-kertas: #111B13;
-    --bg-kartu: #172419;
-    --bg-catatan: #1E2E20;
-    --border-tanah: #2E4231;
-    --border-halus: #243527;
-
-    --text-utama: #EFEADF;
-    --text-sekunder: #C4CBB9;
-    --text-redam: #9CA894;
-
-    --brand-daun: #3B7248;
-    --brand-daun-hover: #478656;
-    --brand-daun-teks: #8AC897;
-    --brand-daun-lembut: #1B3020;
-
-    --brand-tanah: #B6825F;
-    --brand-tanah-teks: #D9A784;
-    --brand-tanah-lembut: #2B2119;
-
-    --aksen-matahari: #E8B64C;
-    --aksen-matahari-teks: #1F2A1E;
-    --aksen-matahari-lembut: #332B17;
-
-    --status-normal-teks: #97D4A3;
-    --status-normal-bg: #1B3321;
-    --status-normal-border: #305939;
-
-    --status-perhatian-teks: #F0B47C;
-    --status-perhatian-bg: #352516;
-    --status-perhatian-border: #684627;
-
-    --status-bahaya-teks: #F29C89;
-    --status-bahaya-bg: #3A1F1A;
-    --status-bahaya-border: #783A2E;
-
-    --status-offline-teks: #B4BDB0;
-    --status-offline-bg: #1E2A20;
-    --status-offline-border: #334536;
-  }
+  --status-offline-teks: #4C5A4F;
+  --status-offline-bg: #EEF1EC;
+  --status-offline-border: #CDD6CA;
 }
 
 @layer base {

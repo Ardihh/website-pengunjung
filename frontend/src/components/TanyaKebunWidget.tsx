@@ -140,7 +140,7 @@ export function TanyaKebunWidget() {
               </span>
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <h2 className="truncate text-sm font-bold">Tanya Kebun</h2>
+                  <h2 className="truncate text-sm font-bold text-white">Tanya Kebun</h2>
                   <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-semibold">
                     {activeMode}
                   </span>

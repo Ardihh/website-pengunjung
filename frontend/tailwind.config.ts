@@ -1,8 +1,6 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
-  // Mendukung kelas `.dark` maupun atribut `[data-theme="dark"]`
-  darkMode: ["class", '[data-theme="dark"]'],
   content: [
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -47,6 +45,21 @@ const config: Config = {
           lembut: "var(--aksen-matahari-lembut)",
         },
 
+        // Skala hijau "kebun" untuk komponen lama (Detail, Edukasi, Chat, Kamera)
+        kebun: {
+          50: "#F1F8F2",
+          100: "#DFF0E2",
+          200: "#BFE0C6",
+          300: "#93C9A0",
+          400: "#62AC75",
+          500: "#3F9457",
+          600: "#2E7D46",
+          700: "#256A3A",
+          800: "#1F5530",
+          900: "#1A4528",
+          950: "#0F2918",
+        },
+
         // Warna status semantik (selalu dipasangkan dengan teks label)
         status: {
           normal: "var(--status-normal-teks)",
@@ -62,6 +75,10 @@ const config: Config = {
           "offline-bg": "var(--status-offline-bg)",
           "offline-border": "var(--status-offline-border)",
         },
+      },
+
+      boxShadow: {
+        card: "0 1px 2px rgba(27, 43, 31, 0.06), 0 4px 12px rgba(27, 43, 31, 0.05)",
       },
 
       fontFamily: {

@@ -39,7 +39,7 @@ export default function EdukasiPage() {
           <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
           Wisata Edukasi Pertanian Modern
         </span>
-        <h1 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">
+        <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
           Mengenal Hidroponik di PD Agro Selaparang
         </h1>
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-kebun-50/95 sm:text-base">

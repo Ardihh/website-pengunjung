@@ -224,7 +224,7 @@ export function HeroFieldCamera({ targets }: HeroFieldCameraProps) {
         <div className="flex min-w-0 items-center gap-2">
           {feedState === "live" ? (
             <span className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-status-bahaya-border bg-status-bahaya-bg px-2 py-0.5 text-[11px] font-bold tracking-wide text-status-bahaya">
-              <span className="h-2 w-2 rounded-full bg-[#B5482F]" aria-hidden="true" />
+              <span className="h-2 w-2 rounded-full bg-status-bahaya" aria-hidden="true" />
               LIVE
             </span>
           ) : (
@@ -252,7 +252,7 @@ export function HeroFieldCamera({ targets }: HeroFieldCameraProps) {
               aria-pressed={item.id === selectedId}
               className={`min-h-sentuh min-w-sentuh rounded-lg px-2.5 text-xs font-semibold transition-colors duration-halus ${
                 item.id === selectedId
-                  ? "bg-daun text-[#F6F1E7]"
+                  ? "bg-daun text-white"
                   : "border border-garis bg-kertas text-tinta-sekunder hover:border-daun hover:text-tinta"
               }`}
             >

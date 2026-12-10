@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BookOpen, Home, ShieldCheck, Sprout } from "lucide-react";
-import { ThemeToggle } from "@/components/ThemeToggle";
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -19,7 +18,7 @@ export function SiteHeader() {
             href="/"
             className="flex min-h-sentuh items-center gap-3 transition-opacity duration-halus hover:opacity-85"
           >
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-daun text-[#F6F1E7]">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-daun text-white">
               <Sprout className="h-5 w-5" aria-hidden="true" />
             </span>
             <div className="min-w-0 text-left">
@@ -31,10 +30,6 @@ export function SiteHeader() {
               </p>
             </div>
           </Link>
-
-          <div className="sm:hidden">
-            <ThemeToggle />
-          </div>
         </div>
 
         <nav
@@ -45,7 +40,7 @@ export function SiteHeader() {
             href="/"
             className={`inline-flex min-h-sentuh shrink-0 items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors duration-halus ${
               isHome
-                ? "bg-daun text-[#F6F1E7]"
+                ? "bg-daun text-white"
                 : "border border-garis bg-kertas text-tinta hover:border-daun hover:text-daun-teks"
             }`}
           >
@@ -57,7 +52,7 @@ export function SiteHeader() {
             href="/edukasi"
             className={`inline-flex min-h-sentuh shrink-0 items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors duration-halus ${
               isEdukasi
-                ? "bg-daun text-[#F6F1E7]"
+                ? "bg-daun text-white"
                 : "border border-garis bg-kertas text-tinta hover:border-daun hover:text-daun-teks"
             }`}
           >
@@ -69,10 +64,6 @@ export function SiteHeader() {
             <ShieldCheck className="h-3.5 w-3.5 text-daun-teks" aria-hidden="true" />
             Baca-Saja
           </span>
-
-          <div className="hidden sm:block">
-            <ThemeToggle />
-          </div>
         </nav>
       </div>
     </header>

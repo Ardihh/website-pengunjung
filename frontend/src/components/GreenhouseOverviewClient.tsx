@@ -239,7 +239,7 @@ export function GreenhouseOverviewClient({
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <Link
               href="/edukasi"
-              className="inline-flex min-h-sentuh items-center gap-2 rounded-lg bg-daun px-4 py-2.5 text-sm font-semibold text-[#F6F1E7] transition-colors duration-halus hover:bg-daun-hover"
+              className="inline-flex min-h-sentuh items-center gap-2 rounded-lg bg-daun px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-halus hover:bg-daun-hover"
             >
               <BookOpen className="h-4 w-4" aria-hidden="true" />
               Panduan Hidroponik
@@ -382,7 +382,7 @@ export function GreenhouseOverviewClient({
 
                     <Link
                       href={`/greenhouse/${gh.id}`}
-                      className="inline-flex min-h-sentuh w-full items-center justify-between rounded-lg border border-garis bg-kertas px-4 py-2.5 text-sm font-semibold text-tinta transition-colors duration-halus hover:border-daun hover:bg-daun hover:text-[#F6F1E7]"
+                      className="inline-flex min-h-sentuh w-full items-center justify-between rounded-lg border border-garis bg-kertas px-4 py-2.5 text-sm font-semibold text-tinta transition-colors duration-halus hover:border-daun hover:bg-daun hover:text-white"
                     >
                       <span>Buka Detail &amp; Kamera</span>
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
