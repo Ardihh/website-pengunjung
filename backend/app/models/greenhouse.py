@@ -99,3 +99,4 @@ class HealthResponse(BaseModel):
     cache_initialized: bool
     last_cache_refresh: datetime | None = None
     greenhouse_count: int
+    guardrail_config: Literal["A", "B", "C", "D", "E"] = "E"

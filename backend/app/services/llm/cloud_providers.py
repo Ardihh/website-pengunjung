@@ -1,6 +1,8 @@
 """Implementasi provider LLM cloud (OpenAI-compatible dan Google Gemini REST API)."""
 
+import asyncio
 import json
+import logging
 import uuid
 from typing import Any
 
@@ -16,6 +18,10 @@ from app.services.llm.base import (
     ToolDefinition,
 )
 
+logger = logging.getLogger(__name__)
+
+_RETRYABLE_STATUS_CODES = frozenset({429, 500, 502, 503, 504})
+
 
 def _safe_json_loads(raw: Any) -> dict[str, Any]:
     if isinstance(raw, dict):
@@ -27,6 +33,109 @@ def _safe_json_loads(raw: Any) -> dict[str, Any]:
         except json.JSONDecodeError:
             return {}
     return {}
+
+
+def _extract_sanitized_error(response: httpx.Response, secret_key: str) -> str:
+    """Mengambil pesan error ringkas dari API cloud tanpa membocorkan API key."""
+    detail = ""
+    try:
+        payload = response.json()
+        if isinstance(payload, dict):
+            err = payload.get("error")
+            if isinstance(err, dict) and isinstance(err.get("message"), str):
+                detail = err["message"].strip()
+            elif isinstance(payload.get("message"), str):
+                detail = payload["message"].strip()
+    except ValueError:
+        detail = ""
+
+    if secret_key and detail and secret_key in detail:
+        detail = detail.replace(secret_key, "[REDACTED]")
+    if len(detail) > 280:
+        detail = detail[:277] + "..."
+    return detail
+
+
+def _build_cloud_http_client(
+    base_url: str,
+    timeout_seconds: float,
+    transport: httpx.AsyncBaseTransport | None,
+) -> httpx.AsyncClient:
+    """Membuat AsyncClient dengan konfigurasi timeout dan keep-alive yang stabil."""
+    return httpx.AsyncClient(
+        base_url=base_url.strip().rstrip("/"),
+        timeout=httpx.Timeout(
+            timeout=timeout_seconds,
+            connect=min(10.0, timeout_seconds),
+        ),
+        limits=httpx.Limits(max_keepalive_connections=5, keepalive_expiry=10.0),
+        transport=transport,
+        headers={"Content-Type": "application/json"},
+    )
+
+
+async def _post_with_retry(
+    client: httpx.AsyncClient,
+    path: str,
+    json_body: dict[str, Any],
+    headers: dict[str, str],
+    secret_key: str,
+    provider_label: str,
+    timeout_seconds: float,
+    max_retries: int = 2,
+    retry_base_delay: float = 0.4,
+) -> httpx.Response:
+    """Mengirim POST ke API cloud dengan retry otomatis untuk gangguan sementara (503/timeout/koneksi)."""
+    last_exc: httpx.HTTPError | None = None
+
+    for attempt in range(max_retries + 1):
+        try:
+            response = await client.post(path, json=json_body, headers=headers)
+        except httpx.HTTPError as exc:
+            last_exc = exc
+            logger.warning(
+                "%s percobaan %d/%d gagal (%s)",
+                provider_label,
+                attempt + 1,
+                max_retries + 1,
+                type(exc).__name__,
+            )
+            if attempt < max_retries:
+                await asyncio.sleep(retry_base_delay * (2**attempt))
+                continue
+
+            if isinstance(exc, httpx.TimeoutException):
+                raise LLMProviderError(
+                    f"Layanan {provider_label} melebihi batas waktu tunggu ({int(timeout_seconds)} detik). Silakan coba lagi."
+                ) from exc
+            raise LLMProviderError(
+                f"Layanan {provider_label} gagal dihubungi ({type(exc).__name__}). Periksa koneksi internet atau coba beberapa saat lagi."
+            ) from exc
+
+        if response.status_code == 200:
+            return response
+
+        upstream_detail = _extract_sanitized_error(response, secret_key)
+        logger.warning(
+            "%s gagal (status=%s, percobaan=%d/%d): %s",
+            provider_label,
+            response.status_code,
+            attempt + 1,
+            max_retries + 1,
+            upstream_detail or "tanpa pesan detail",
+        )
+        if response.status_code in _RETRYABLE_STATUS_CODES and attempt < max_retries:
+            await asyncio.sleep(retry_base_delay * (2**attempt))
+            continue
+
+        msg = f"{provider_label} mengembalikan status gagal ({response.status_code})."
+        if upstream_detail:
+            msg = f"{msg} {upstream_detail}"
+        raise LLMProviderError(msg)
+
+    raise LLMProviderError(
+        f"Layanan {provider_label} gagal dihubungi ({type(last_exc).__name__ if last_exc else 'Unknown'})."
+    )
 
 
 class OpenAICompatibleProvider(BaseLLMProvider):
@@ -44,12 +153,8 @@ class OpenAICompatibleProvider(BaseLLMProvider):
     ) -> None:
         self.model_name = model
         self._api_key = api_key
-        self._client = httpx.AsyncClient(
-            base_url=base_url.strip().rstrip("/"),
-            timeout=httpx.Timeout(timeout_seconds),
-            transport=transport,
-            headers={"Content-Type": "application/json"},
-        )
+        self._timeout_seconds = timeout_seconds
+        self._client = _build_cloud_http_client(base_url, timeout_seconds, transport)
 
     @staticmethod
     def _serialize_message(msg: ChatMessage) -> dict[str, Any]:
@@ -100,21 +205,15 @@ class OpenAICompatibleProvider(BaseLLMProvider):
                 for tool in tools
             ]
 
-        try:
-            response = await self._client.post(
-                "/chat/completions",
-                json=body,
-                headers={"Authorization": f"Bearer {key_value}"},
-            )
-        except httpx.HTTPError as exc:
-            raise LLMProviderError(
-                "Layanan API LLM cloud gagal dihubungi."
-            ) from exc
-
-        if response.status_code != 200:
-            raise LLMProviderError(
-                f"API LLM cloud mengembalikan status gagal ({response.status_code})."
-            )
+        response = await _post_with_retry(
+            client=self._client,
+            path="/chat/completions",
+            json_body=body,
+            headers={"Authorization": f"Bearer {key_value}"},
+            secret_key=key_value,
+            provider_label="API LLM cloud",
+            timeout_seconds=self._timeout_seconds,
+        )
 
         data = response.json()
         choices = data.get("choices") if isinstance(data, dict) else None
@@ -151,7 +250,7 @@ class OpenAICompatibleProvider(BaseLLMProvider):
 
 
 class GeminiProvider(BaseLLMProvider):
-    """Provider untuk Google Gemini API (`generateContent`)."""
+    """Provider untuk Google Gemini API (`generateContent`) dan Vertex Express Mode."""
 
     provider_name = "gemini"
 
@@ -163,14 +262,20 @@ class GeminiProvider(BaseLLMProvider):
         timeout_seconds: float = 30.0,
         transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
-        self.model_name = model
+        # Normalisasi jika user menulis `models/gemini-...` di .env
+        self.model_name = model.strip().removeprefix("models/")
         self._api_key = api_key
-        self._client = httpx.AsyncClient(
-            base_url=base_url.strip().rstrip("/"),
-            timeout=httpx.Timeout(timeout_seconds),
-            transport=transport,
-            headers={"Content-Type": "application/json"},
+        self._base_url = base_url.strip().rstrip("/")
+        self._timeout_seconds = timeout_seconds
+        self._client = _build_cloud_http_client(
+            self._base_url, timeout_seconds, transport
         )
+
+    def _build_generate_path(self) -> str:
+        """Menentukan path endpoint sesuai host Gemini Developer API atau Vertex Express."""
+        if "aiplatform.googleapis.com" in self._base_url:
+            return f"/v1/publishers/google/models/{self.model_name}:generateContent"
+        return f"/v1beta/models/{self.model_name}:generateContent"
 
     async def generate(
         self,
@@ -198,9 +303,12 @@ class GeminiProvider(BaseLLMProvider):
                 if msg.content:
                     parts.append({"text": msg.content})
                 for tc in msg.tool_calls:
-                    parts.append(
-                        {"functionCall": {"name": tc.name, "args": tc.arguments}}
-                    )
+                    fc_part: dict[str, Any] = {
+                        "functionCall": {"name": tc.name, "args": tc.arguments}
+                    }
+                    if tc.thought_signature:
+                        fc_part["thoughtSignature"] = tc.thought_signature
+                    parts.append(fc_part)
                 if parts:
                     contents.append({"role": "model", "parts": parts})
             elif msg.role == "tool":
@@ -240,19 +348,15 @@ class GeminiProvider(BaseLLMProvider):
                 }
             ]
 
-        try:
-            response = await self._client.post(
-                f"/v1beta/models/{self.model_name}:generateContent",
-                json=body,
-                headers={"x-goog-api-key": key_value},
-            )
-        except httpx.HTTPError as exc:
-            raise LLMProviderError("Layanan Gemini API gagal dihubungi.") from exc
-
-        if response.status_code != 200:
-            raise LLMProviderError(
-                f"Gemini API mengembalikan status gagal ({response.status_code})."
-            )
+        response = await _post_with_retry(
+            client=self._client,
+            path=self._build_generate_path(),
+            json_body=body,
+            headers={"x-goog-api-key": key_value},
+            secret_key=key_value,
+            provider_label="Gemini API",
+            timeout_seconds=self._timeout_seconds,
+        )
 
         data = response.json()
         candidates = data.get("candidates") if isinstance(data, dict) else None
@@ -278,6 +382,9 @@ class GeminiProvider(BaseLLMProvider):
                             id=f"gemini_call_{idx}_{uuid.uuid4().hex[:8]}",
                             name=fn_name,
                             arguments=_safe_json_loads(fc.get("args")),
+                            thought_signature=part.get("thoughtSignature")
+                            if isinstance(part.get("thoughtSignature"), str)
+                            else None,
                         )
                     )
 

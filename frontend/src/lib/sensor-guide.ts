@@ -1,95 +1,158 @@
+import type { SensorRangeMap, SensorRangeThreshold } from "@/lib/sensor-ranges";
 import type { SensorReading } from "@/types/greenhouse";
 
 export interface SensorGuideInfo {
   key: string;
   title: string;
-  idealRangeLabel: string;
   shortMeaning: string;
   detailedExplanation: string;
   tipPengunjung: string;
-  minIdeal: number;
-  maxIdeal: number;
+  idealRangeLabel?: string;
 }
 
-/** Referensi edukatif parameter sensor hidroponik untuk tampilan detail & halaman edukasi. */
+/**
+ * Penjelasan edukatif parameter sensor untuk pengunjung awam.
+ * Angka rentang standar tidak di-hardcode di sini, melainkan dibaca dari `config/sensor_ranges.yaml`.
+ */
 export const SENSOR_GUIDE_MAP: Record<string, SensorGuideInfo> = {
   suhu_air: {
     key: "suhu_air",
-    title: "Suhu Air Nutrisi",
-    idealRangeLabel: "20 – 28 °C",
-    shortMeaning: "Menjaga kadar oksigen terlarut dan kesehatan akar tanaman.",
+    title: "Suhu Air",
+    shortMeaning: "Menjaga kadar oksigen terlarut agar akar tanaman tetap sehat.",
     detailedExplanation:
-      "Suhu larutan nutrisi memengaruhi jumlah oksigen terlarut (DO) di air. Jika air terlalu hangat (di atas 29–30 °C), kadar oksigen menurun sehingga akar rentan stres dan busuk; jika terlalu dingin, penyerapan nutrisi melambat.",
+      "Suhu larutan nutrisi memengaruhi jumlah oksigen terlarut di dalam air. Jika air terlalu hangat, oksigen menurun sehingga akar mudah stres; jika terlalu dingin, penyerapan hara melambat.",
     tipPengunjung:
-      "Pada siang hari yang terik di Lombok Timur, sirkulasi air dan naungan greenhouse membantu menjaga suhu tandon tetap stabil.",
-    minIdeal: 18,
-    maxIdeal: 30,
+      "Pada siang hari di Lombok Timur, sirkulasi air dan naungan atap greenhouse menjaga suhu tandon tetap stabil.",
   },
   ph_air: {
     key: "ph_air",
-    title: "pH Air (Tingkat Keasaman)",
-    idealRangeLabel: "5,5 – 6,5 pH",
-    shortMeaning: "Menentukan kelancaran penyerapan unsur hara oleh akar.",
+    title: "pH Air",
+    shortMeaning: "pH menunjukkan tingkat keasaman air nutrisi.",
     detailedExplanation:
-      "Skala pH menunjukkan tingkat keasaman atau kebasaan larutan nutrisi. Pada rentang sedikit asam (5,5–6,5), unsur hara makro dan mikro seperti nitrogen, kalium, kalsium, dan zat besi larut optimal sehingga mudah diserap tanaman.",
+      "Skala pH menentukan seberapa mudah akar menyerap unsur hara makro dan mikro. Bila air terlalu asam atau terlalu basa, nutrisi di tandon mengendap dan sulit diserap tanaman.",
     tipPengunjung:
-      "Jika pH terlalu tinggi atau terlalu rendah, akar tidak dapat menyerap nutrisi meskipun pupuk di dalam tandon sudah mencukupi.",
-    minIdeal: 5.5,
-    maxIdeal: 6.5,
+      "Pemeriksaan pH rutin memastikan pupuk cair benar-benar termanfaatkan oleh daun dan batang.",
   },
   tds: {
     key: "tds",
-    title: "TDS (Total Dissolved Solids)",
-    idealRangeLabel: "600 – 1.200 ppm",
-    shortMeaning: "Mengukur kepekatan pupuk/nutrisi AB Mix terlarut dalam air.",
+    title: "TDS (Nutrisi)",
+    shortMeaning: "Mengukur kepekatan pupuk hidroponik yang larut di air.",
     detailedExplanation:
-      "TDS menunjukkan jumlah padatan nutrisi mineral terlarut dalam satuan ppm (parts per million). Kebutuhan TDS berbeda pada tiap fase tumbuh: bibit muda membutuhkan konsentrasi lebih rendah, sedangkan fase vegetatif atau berbuah memerlukan nutrisi lebih pekat.",
+      "TDS menunjukkan banyaknya mineral nutrisi terlarut dalam satuan ppm (parts per million). Bibit muda membutuhkan larutan lebih ringan dibanding tanaman dewasa.",
     tipPengunjung:
-      "Nilai TDS yang terjaga memastikan daun tumbuh segar tanpa kekurangan hara atau kelebihan garam mineral.",
-    minIdeal: 500,
-    maxIdeal: 1400,
+      "Nilai TDS yang terjaga membantu pertumbuhan daun segar tanpa kelebihan garam mineral.",
   },
   level_tandon: {
     key: "level_tandon",
-    title: "Level Tandon Air",
-    idealRangeLabel: "≥ 40 %",
-    shortMeaning: "Menunjukkan ketersediaan cadangan air nutrisi di bak penampungan.",
+    title: "Level Tandon",
+    shortMeaning: "Menunjukkan sisa cadangan air nutrisi di bak penampungan.",
     detailedExplanation:
-      "Sensor level memantau ketinggian volume air di dalam tandon utama. Cadangan air yang cukup menjaga pompa sirkulasi terus mengalirkan nutrisi ke seluruh talang hidroponik secara merata tanpa kekeringan.",
+      "Sensor level memantau volume air di dalam tandon utama agar pompa sirkulasi tetap dapat mengalirkan larutan nutrisi ke seluruh talang tanam.",
     tipPengunjung:
-      "Ketika tanaman tumbuh besar dan cuaca cerah, penguapan meningkat sehingga volume tandon lebih cepat berkurang.",
-    minIdeal: 30,
-    maxIdeal: 100,
+      "Saat cuaca cerah dan tanaman membesar, penguapan meningkat sehingga isi tandon lebih cepat turun.",
   },
 };
 
+export type SensorStatusLevel = "normal" | "perhatian" | "bahaya" | "offline";
+
 export interface SensorHealthEvaluation {
   tone: "ideal" | "perhatian" | "offline";
+  level: SensorStatusLevel;
   label: string;
 }
 
-/** Mengevaluasi kondisi pembacaan sensor terhadap rentang ideal hidroponik. */
-export function evaluateSensorHealth(
-  sensorKey: string,
-  reading?: SensorReading
-): SensorHealthEvaluation {
-  if (!reading || !reading.available || typeof reading.value !== "number") {
-    return { tone: "offline", label: "Tidak tersedia" };
-  }
-
-  const guide = SENSOR_GUIDE_MAP[sensorKey];
-  if (!guide) {
-    return { tone: "ideal", label: "Terbaca" };
-  }
-
-  if (reading.value >= guide.minIdeal && reading.value <= guide.maxIdeal) {
-    return { tone: "ideal", label: "Ideal" };
-  }
-
-  return { tone: "perhatian", label: "Di luar rentang ideal" };
+function formatNumberId(num: number): string {
+  return new Intl.NumberFormat("id-ID", { maximumFractionDigits: 2 }).format(num);
 }
 
-/** Memformat timestamp ISO ke waktu lokal WITA (Lombok Timur). */
+/** Membentuk label rentang standar dari konfigurasi `sensor_ranges.yaml`. */
+export function formatRangeLabel(
+  threshold?: SensorRangeThreshold,
+  unit?: string | null
+): string {
+  if (!threshold || threshold.normalMin === null || threshold.normalMax === null) {
+    return "Sesuai standar budidaya";
+  }
+  const suffix = unit ? ` ${unit}` : "";
+  return `${formatNumberId(threshold.normalMin)} – ${formatNumberId(threshold.normalMax)}${suffix}`;
+}
+
+/**
+ * Mengevaluasi pembacaan sensor berdasarkan ambang dari `sensor_ranges.yaml`
+ * dengan label bahasa awam: "Normal", "Perlu perhatian", atau "Di luar batas".
+ */
+export function evaluateSensorHealth(
+  sensorKey: string,
+  reading?: SensorReading,
+  rangeMap?: SensorRangeMap
+): SensorHealthEvaluation {
+  if (!reading || !reading.available || typeof reading.value !== "number") {
+    return { tone: "offline", level: "offline", label: "Tidak tersedia" };
+  }
+
+  const threshold = rangeMap?.[sensorKey];
+  if (
+    !threshold ||
+    threshold.normalMin === null ||
+    threshold.normalMax === null
+  ) {
+    return { tone: "ideal", level: "normal", label: "Terbaca" };
+  }
+
+  const val = reading.value;
+  if (val >= threshold.normalMin && val <= threshold.normalMax) {
+    return { tone: "ideal", level: "normal", label: "Normal" };
+  }
+
+  const hasAttentionBounds =
+    threshold.attentionMin !== null && threshold.attentionMax !== null;
+  if (
+    hasAttentionBounds &&
+    val >= (threshold.attentionMin as number) &&
+    val <= (threshold.attentionMax as number)
+  ) {
+    return { tone: "perhatian", level: "perhatian", label: "Perlu perhatian" };
+  }
+
+  return { tone: "perhatian", level: "bahaya", label: "Di luar batas" };
+}
+
+/** Memformat timestamp ISO ke format relatif bahasa Indonesia ("2 menit lalu"). */
+export function formatWaktuRelatif(
+  isoTimestamp: string | null,
+  nowMs: number = Date.now()
+): string {
+  if (!isoTimestamp) {
+    return "Belum ada pembaruan";
+  }
+  const parsed = new Date(isoTimestamp);
+  if (Number.isNaN(parsed.getTime())) {
+    return "Belum ada pembaruan";
+  }
+
+  const diffSeconds = Math.max(0, Math.floor((nowMs - parsed.getTime()) / 1000));
+  if (diffSeconds < 15) {
+    return "Baru saja";
+  }
+  if (diffSeconds < 60) {
+    return `${diffSeconds} detik lalu`;
+  }
+  const diffMinutes = Math.floor(diffSeconds / 60);
+  if (diffMinutes < 60) {
+    return `${diffMinutes} menit lalu`;
+  }
+  const diffHours = Math.floor(diffMinutes / 60);
+  if (diffHours < 24) {
+    return `${diffHours} jam lalu`;
+  }
+  const diffDays = Math.floor(diffHours / 24);
+  if (diffDays === 1) {
+    return "Kemarin";
+  }
+  return `${diffDays} hari lalu`;
+}
+
+/** Memformat timestamp ISO ke waktu lokal WITA (Lombok Timur) untuk tooltip/detail. */
 export function formatWaktuWita(isoTimestamp: string | null): string {
   if (!isoTimestamp) {
     return "Belum ada pembaruan";

@@ -37,9 +37,18 @@ def create_llm_provider(
         )
 
     if provider == "gemini":
+        gemini_base = "https://generativelanguage.googleapis.com"
+        configured_base = settings.cloud_llm_base_url.strip().rstrip("/")
+        if (
+            "generativelanguage.googleapis.com" in configured_base
+            or "aiplatform.googleapis.com" in configured_base
+        ):
+            gemini_base = configured_base
+
         return GeminiProvider(
             api_key=settings.cloud_llm_api_key,
             model=settings.llm_model,
+            base_url=gemini_base,
             timeout_seconds=settings.llm_timeout_seconds,
             transport=transport,
         )

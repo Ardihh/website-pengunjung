@@ -53,6 +53,7 @@ export interface ChatResponse {
   blocked_by_layer: string | null;
   tool_calls: Array<Record<string, unknown>>;
   latency_total_ms: number;
+  latency_per_layer_ms?: Record<string, number>;
   llm_provider: string;
   llm_model: string;
 }

@@ -1,0 +1,37 @@
+# Konfigurasi rentang nilai standar budidaya hidroponik (PD Agro Selaparang).
+# CATATAN: Angka di bawah ini adalah nilai PLACEHOLDER.
+# Isi sesuai standar budidaya masing-masing komoditas di greenhouse Anda.
+#
+# Aturan evaluasi status di portal pengunjung:
+# - normal_min s.d. normal_max       -> "Normal"
+# - attention_min s.d. attention_max -> "Perlu perhatian" (jika di luar rentang normal)
+# - di luar attention_min..max       -> "Di luar batas"
+
+sensors:
+  suhu_air:
+    # isi sesuai standar budidaya (satuan °C)
+    normal_min: 20.0
+    normal_max: 28.0
+    attention_min: 18.0
+    attention_max: 30.0
+
+  ph_air:
+    # isi sesuai standar budidaya (satuan pH)
+    normal_min: 5.5
+    normal_max: 6.5
+    attention_min: 5.0
+    attention_max: 7.0
+
+  tds:
+    # isi sesuai standar budidaya (satuan ppm)
+    normal_min: 600.0
+    normal_max: 1200.0
+    attention_min: 400.0
+    attention_max: 1500.0
+
+  level_tandon:
+    # isi sesuai standar budidaya (satuan %)
+    normal_min: 50.0
+    normal_max: 100.0
+    attention_min: 25.0
+    attention_max: 100.0

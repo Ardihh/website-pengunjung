@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BookOpen, Home, ShieldCheck, Sprout } from "lucide-react";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -11,42 +12,41 @@ export function SiteHeader() {
   const isEdukasi = pathname.startsWith("/edukasi");
 
   return (
-    <header className="sticky top-0 z-40 border-b border-kebun-200/80 bg-white/95 backdrop-blur-md">
-      <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+    <header className="border-b border-garis bg-kartu transition-colors duration-halus">
+      <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div className="flex items-center justify-between gap-3">
           <Link
             href="/"
-            className="flex items-center gap-3 transition-opacity hover:opacity-90"
+            className="flex min-h-sentuh items-center gap-3 transition-opacity duration-halus hover:opacity-85"
           >
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-kebun-500 to-kebun-700 text-white shadow-sm">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-daun text-[#F6F1E7]">
               <Sprout className="h-5 w-5" aria-hidden="true" />
             </span>
-            <div className="min-w-0">
-              <p className="truncate text-base font-bold tracking-tight text-kebun-950">
+            <div className="min-w-0 text-left">
+              <p className="truncate font-serif text-base font-semibold tracking-tight text-tinta sm:text-lg">
                 PD Agro Selaparang
               </p>
-              <p className="truncate text-xs font-medium text-kebun-700">
-                Portal Pengunjung Agrowisata • Lombok Timur
+              <p className="truncate text-xs text-tinta-sekunder">
+                Buku Lapangan • Lombok Timur
               </p>
             </div>
           </Link>
 
-          <span className="inline-flex items-center gap-1 rounded-full border border-kebun-200 bg-kebun-50 px-2.5 py-1 text-[11px] font-semibold text-kebun-800 sm:hidden">
-            <ShieldCheck className="h-3.5 w-3.5 text-kebun-600" aria-hidden="true" />
-            Read-Only
-          </span>
+          <div className="sm:hidden">
+            <ThemeToggle />
+          </div>
         </div>
 
         <nav
           aria-label="Navigasi utama portal"
-          className="flex items-center gap-2 overflow-x-auto pb-0.5 sm:pb-0"
+          className="flex items-center gap-2 overflow-x-auto"
         >
           <Link
             href="/"
-            className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold transition-colors ${
+            className={`inline-flex min-h-sentuh shrink-0 items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors duration-halus ${
               isHome
-                ? "bg-kebun-600 text-white shadow-sm"
-                : "text-kebun-800 hover:bg-kebun-100"
+                ? "bg-daun text-[#F6F1E7]"
+                : "border border-garis bg-kertas text-tinta hover:border-daun hover:text-daun-teks"
             }`}
           >
             <Home className="h-4 w-4" aria-hidden="true" />
@@ -55,20 +55,24 @@ export function SiteHeader() {
 
           <Link
             href="/edukasi"
-            className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold transition-colors ${
+            className={`inline-flex min-h-sentuh shrink-0 items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors duration-halus ${
               isEdukasi
-                ? "bg-kebun-600 text-white shadow-sm"
-                : "text-kebun-800 hover:bg-kebun-100"
+                ? "bg-daun text-[#F6F1E7]"
+                : "border border-garis bg-kertas text-tinta hover:border-daun hover:text-daun-teks"
             }`}
           >
             <BookOpen className="h-4 w-4" aria-hidden="true" />
             Edukasi Hidroponik
           </Link>
 
-          <span className="hidden items-center gap-1.5 rounded-full border border-kebun-200 bg-kebun-50 px-3 py-1.5 text-xs font-semibold text-kebun-800 md:inline-flex">
-            <ShieldCheck className="h-3.5 w-3.5 text-kebun-600" aria-hidden="true" />
-            Mode Publik Read-Only
+          <span className="hidden min-h-sentuh items-center gap-1.5 rounded-lg border border-garis-halus bg-catatan px-3 py-2 text-xs font-medium text-tinta-sekunder md:inline-flex">
+            <ShieldCheck className="h-3.5 w-3.5 text-daun-teks" aria-hidden="true" />
+            Baca-Saja
           </span>
+
+          <div className="hidden sm:block">
+            <ThemeToggle />
+          </div>
         </nav>
       </div>
     </header>

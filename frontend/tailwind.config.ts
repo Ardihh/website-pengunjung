@@ -1,6 +1,8 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
+  // Mendukung kelas `.dark` maupun atribut `[data-theme="dark"]`
+  darkMode: ["class", '[data-theme="dark"]'],
   content: [
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -9,39 +11,91 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        kebun: {
-          50: "#f2fbf5",
-          100: "#e1f6e8",
-          200: "#c4ecd2",
-          300: "#95dcb0",
-          400: "#5ec486",
-          500: "#37a866",
-          600: "#268850",
-          700: "#216c42",
-          800: "#1e5637",
-          900: "#1a472f",
-          950: "#0d271a",
+        // Permukaan kertas & kartu (krem kertas di terang, hijau hutan malam di gelap)
+        kertas: "var(--bg-kertas)",
+        kartu: "var(--bg-kartu)",
+        catatan: "var(--bg-catatan)",
+
+        // Garis tipis pemisah warna tanah muda
+        garis: {
+          DEFAULT: "var(--border-tanah)",
+          halus: "var(--border-halus)",
+        },
+
+        // Hierarki teks dengan kontras minimal WCAG AA
+        tinta: {
+          DEFAULT: "var(--text-utama)",
+          sekunder: "var(--text-sekunder)",
+          redam: "var(--text-redam)",
+        },
+
+        // Warna identitas "Buku Lapangan Kebun"
+        daun: {
+          DEFAULT: "var(--brand-daun)",
+          hover: "var(--brand-daun-hover)",
+          teks: "var(--brand-daun-teks)",
+          lembut: "var(--brand-daun-lembut)",
         },
         tanah: {
-          50: "#faf8f4",
-          100: "#f3efe6",
-          200: "#e6decb",
+          DEFAULT: "var(--brand-tanah)",
+          teks: "var(--brand-tanah-teks)",
+          lembut: "var(--brand-tanah-lembut)",
+        },
+        matahari: {
+          DEFAULT: "var(--aksen-matahari)",
+          teks: "var(--aksen-matahari-teks)",
+          lembut: "var(--aksen-matahari-lembut)",
+        },
+
+        // Warna status semantik (selalu dipasangkan dengan teks label)
+        status: {
+          normal: "var(--status-normal-teks)",
+          "normal-bg": "var(--status-normal-bg)",
+          "normal-border": "var(--status-normal-border)",
+          perhatian: "var(--status-perhatian-teks)",
+          "perhatian-bg": "var(--status-perhatian-bg)",
+          "perhatian-border": "var(--status-perhatian-border)",
+          bahaya: "var(--status-bahaya-teks)",
+          "bahaya-bg": "var(--status-bahaya-bg)",
+          "bahaya-border": "var(--status-bahaya-border)",
+          offline: "var(--status-offline-teks)",
+          "offline-bg": "var(--status-offline-bg)",
+          "offline-border": "var(--status-offline-border)",
         },
       },
+
       fontFamily: {
+        serif: ["var(--font-fraunces)", "Georgia", "Cambria", "serif"],
         sans: [
+          "var(--font-jakarta)",
           "system-ui",
           "-apple-system",
           "BlinkMacSystemFont",
           "Segoe UI",
-          "Roboto",
-          "Helvetica Neue",
-          "Arial",
           "sans-serif",
         ],
       },
-      boxShadow: {
-        card: "0 1px 3px rgba(16, 42, 27, 0.06), 0 8px 24px -6px rgba(26, 71, 47, 0.08)",
+
+      // Skala jarak konsisten untuk buku lapangan (target sentuh minimum 44px)
+      spacing: {
+        sentuh: "2.75rem", // 44px minimum touch target
+        kartu: "1.25rem",  // 20px padding internal kartu
+        bagian: "2.5rem",  // 40px jeda antar bagian
+      },
+
+      // Radius dibatasi maksimal rounded-xl (12px) sesuai panduan desain
+      borderRadius: {
+        none: "0px",
+        sm: "4px",
+        DEFAULT: "6px",
+        md: "6px",
+        lg: "8px",
+        xl: "12px",
+      },
+
+      // Transisi halus 150-250ms tanpa animasi berlebihan
+      transitionDuration: {
+        halus: "180ms",
       },
     },
   },

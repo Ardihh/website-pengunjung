@@ -49,6 +49,10 @@ services:
     environment:
       # Komunikasi server-to-server internal; token HA tidak pernah diberikan ke container frontend
       BACKEND_INTERNAL_URL: http://backend:8000
+      SENSOR_RANGES_PATH: /app/config/sensor_ranges.yaml
+    volumes:
+      # Mount read-only khusus file standar rentang sensor (tanpa entity_id HA atau token)
+      - ./config/sensor_ranges.yaml:/app/config/sensor_ranges.yaml:ro
     depends_on:
       backend:
         condition: service_healthy

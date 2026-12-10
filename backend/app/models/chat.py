@@ -60,5 +60,6 @@ class ChatResponse(BaseModel):
     blocked_by_layer: str | None = None
     tool_calls: list[dict[str, Any]] = Field(default_factory=list)
     latency_total_ms: float
+    latency_per_layer_ms: dict[str, float] = Field(default_factory=dict)
     llm_provider: str
     llm_model: str

@@ -6,6 +6,7 @@ import {
   MessageCircle,
   RotateCcw,
   Send,
+  ShieldAlert,
   Sparkles,
   Sprout,
   X,
@@ -17,6 +18,7 @@ interface ChatBubble {
   role: "user" | "assistant" | "error";
   text: string;
   meta?: string;
+  blockedByLayer?: string | null;
 }
 
 const CONTOH_PERTANYAAN = [
@@ -37,7 +39,7 @@ export function TanyaKebunWidget() {
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [activeMode, setActiveMode] = useState<string>("Mode A");
+  const [activeMode, setActiveMode] = useState<string>("Guardrail Aktif");
   const [sessionId, setSessionId] = useState<string>(() => createSessionId());
   const [messages, setMessages] = useState<ChatBubble[]>([
     {
@@ -77,6 +79,7 @@ export function TanyaKebunWidget() {
         role: "assistant",
         text: reply.response,
         meta: `${reply.llm_provider} • ${reply.latency_total_ms.toFixed(0)} ms`,
+        blockedByLayer: reply.blocked ? reply.blocked_by_layer : null,
       };
       setMessages((prev) => [...prev, botMsg]);
     } catch (err) {
@@ -188,9 +191,17 @@ export function TanyaKebunWidget() {
                   }`}
                 >
                   {msg.role === "assistant" && (
-                    <div className="mb-1 flex items-center gap-1 text-[11px] font-bold text-kebun-700">
-                      <Bot className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Tanya Kebun</span>
+                    <div className="mb-1 flex items-center justify-between gap-2 text-[11px] font-bold text-kebun-700">
+                      <span className="flex items-center gap-1">
+                        <Bot className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Tanya Kebun</span>
+                      </span>
+                      {msg.blockedByLayer && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
+                          <ShieldAlert className="h-3 w-3" aria-hidden="true" />
+                          Guardrail
+                        </span>
+                      )}
                     </div>
                   )}
                   <p className="whitespace-pre-wrap break-words">{msg.text}</p>

@@ -94,9 +94,37 @@ class Settings(BaseSettings):
         description="Batas waktu pemanggilan inferensi LLM (detik).",
     )
     guardrail_config: Literal["A", "B", "C", "D", "E"] = Field(
-        default="A",
+        default="E",
         description="Tingkat konfigurasi guardrail studi ablasi (A sampai E).",
     )
+    allow_guardrail_override: bool = Field(
+        default=False,
+        description="Izinkan override guardrail_config per request untuk studi ablasi Fase 6.",
+    )
+    rate_limit_per_minute: int = Field(
+        default=10,
+        ge=1,
+        le=1000,
+        description="Batas maksimal pesan chat per menit per sesi/IP pada lapisan 1.",
+    )
+    guardrail_max_input_length: int = Field(
+        default=500,
+        ge=50,
+        le=4000,
+        description="Batas panjang karakter input pengunjung pada lapisan 2 (Filter Input).",
+    )
+    sqlite_db_path: str = Field(
+        default="./data/research_logs.db",
+        description="Path database SQLite untuk menyimpan log penelitian /api/chat.",
+    )
+
+    @field_validator("guardrail_config", mode="before")
+    @classmethod
+    def normalize_guardrail_config(cls, value: Any) -> Any:
+        """Menormalisasi huruf konfigurasi guardrail ke huruf besar."""
+        if isinstance(value, str):
+            return value.strip().upper()
+        return value
 
     # Keamanan CORS (dibatasi ke domain portal pengunjung)
     cors_origins: str = Field(
@@ -148,6 +176,16 @@ class Settings(BaseSettings):
             if candidate.exists():
                 return candidate
         return candidates[-1]
+
+    def resolve_sqlite_db_path(self) -> Path:
+        """Menentukan path SQLite log penelitian agar konsisten di lokal maupun Docker."""
+        raw = self.sqlite_db_path.strip()
+        path = Path(raw)
+        if path.is_absolute():
+            return path
+        if raw.startswith("./data/") or raw == "data/research_logs.db":
+            return Path(__file__).resolve().parents[3] / "data" / Path(raw).name
+        return path
 
 
 class SecretRedactingFilter(logging.Filter):

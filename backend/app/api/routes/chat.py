@@ -20,8 +20,9 @@ async def chat_endpoint(
 ) -> ChatResponse:
     """Menerima prompt pengunjung yang divalidasi Pydantic dan meneruskannya ke ChatService."""
     chat_service: ChatService = request.app.state.chat_service
+    client_ip = request.client.host if request.client else "unknown"
     try:
-        return await chat_service.handle_chat(payload)
+        return await chat_service.handle_chat(payload, client_ip=client_ip)
     except LLMProviderError as exc:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,

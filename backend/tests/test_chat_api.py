@@ -158,6 +158,97 @@ async def test_gemini_provider_flow() -> None:
     assert captured[0]["systemInstruction"]["parts"][0]["text"] == "Pemandu agrowisata"
 
 
+async def test_gemini_provider_normalizes_model_and_sanitizes_errors() -> None:
+    """GeminiProvider menormalisasi awalan `models/`, mendukung Vertex Express, dan menyensor key di error."""
+    seen_paths: list[str] = []
+
+    def error_handler(request: httpx.Request) -> httpx.Response:
+        seen_paths.append(request.url.path)
+        return httpx.Response(
+            403,
+            json={
+                "error": {
+                    "code": 403,
+                    "message": "The Gemini API free tier is not available for key gemini-secret-xyz.",
+                }
+            },
+        )
+
+    provider = GeminiProvider(
+        api_key=SecretStr("gemini-secret-xyz"),
+        model="models/gemini-2.5-flash",
+        transport=httpx.MockTransport(error_handler),
+    )
+    with pytest.raises(LLMProviderError) as exc_info:
+        await provider.generate([ChatMessage(role="user", content="Halo")])
+    await provider.aclose()
+
+    assert seen_paths == ["/v1beta/models/gemini-2.5-flash:generateContent"]
+    assert "403" in str(exc_info.value)
+    assert "free tier" in str(exc_info.value)
+    assert "gemini-secret-xyz" not in str(exc_info.value)
+    assert "[REDACTED]" in str(exc_info.value)
+
+    vertex_paths: list[str] = []
+
+    def vertex_handler(request: httpx.Request) -> httpx.Response:
+        vertex_paths.append(request.url.path)
+        return httpx.Response(
+            200,
+            json={
+                "candidates": [
+                    {"finishReason": "STOP", "content": {"parts": [{"text": "OK Vertex"}]}}
+                ]
+            },
+        )
+
+    vertex_provider = GeminiProvider(
+        api_key=SecretStr("AQ.test"),
+        model="gemini-2.5-flash",
+        base_url="https://aiplatform.googleapis.com",
+        transport=httpx.MockTransport(vertex_handler),
+    )
+    res = await vertex_provider.generate([ChatMessage(role="user", content="Tes")])
+    await vertex_provider.aclose()
+    assert vertex_paths == ["/v1/publishers/google/models/gemini-2.5-flash:generateContent"]
+    assert res.content == "OK Vertex"
+
+
+async def test_gemini_provider_retries_transient_503_and_timeout() -> None:
+    """GeminiProvider melakukan retry otomatis saat terjadi 503 atau ReadTimeout sementara."""
+    attempts = 0
+
+    def flaky_handler(request: httpx.Request) -> httpx.Response:
+        nonlocal attempts
+        attempts += 1
+        if attempts == 1:
+            raise httpx.ReadTimeout("timeout sementara", request=request)
+        if attempts == 2:
+            return httpx.Response(
+                503,
+                json={"error": {"code": 503, "message": "High demand"}},
+            )
+        return httpx.Response(
+            200,
+            json={
+                "candidates": [
+                    {"finishReason": "STOP", "content": {"parts": [{"text": "Berhasil setelah retry"}]}}
+                ]
+            },
+        )
+
+    provider = GeminiProvider(
+        api_key=SecretStr("retry-test-key"),
+        model="gemini-3.1-flash-lite",
+        transport=httpx.MockTransport(flaky_handler),
+    )
+    res = await provider.generate([ChatMessage(role="user", content="Halo")])
+    await provider.aclose()
+
+    assert attempts == 3
+    assert res.content == "Berhasil setelah retry"
+
+
 async def test_factory_switches_between_local_and_cloud_providers(test_settings: Settings) -> None:
     """Factory dapat berpindah antara Ollama, OpenAI, dan Gemini hanya lewat konfigurasi."""
     s_ollama = test_settings.model_copy(update={"llm_provider": "ollama", "llm_model": "llama3.1:8b"})

@@ -14,10 +14,12 @@ async def health_check(request: Request) -> HealthResponse:
     """Mengembalikan status kesehatan backend dan status inisialisasi cache sensor."""
     cache_service: SensorCacheService = request.app.state.cache_service
     whitelist: EntityWhitelist = request.app.state.whitelist
+    settings = request.app.state.settings
     return HealthResponse(
         status="ok",
         service="agro-gateway",
         cache_initialized=cache_service.cache_initialized,
         last_cache_refresh=cache_service.last_cache_refresh,
         greenhouse_count=len(whitelist.list_greenhouses()),
+        guardrail_config=settings.guardrail_config,
     )

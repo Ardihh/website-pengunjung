@@ -123,7 +123,7 @@ export async function POST(
     upstreamPath = `/api/cameras/${encodeURIComponent(segments[1])}/webrtc`;
   } else if (segments.length === 1 && segments[0] === "chat") {
     upstreamPath = "/api/chat";
-    timeoutMs = 35000;
+    timeoutMs = 65000;
   }
 
   if (!upstreamPath) {

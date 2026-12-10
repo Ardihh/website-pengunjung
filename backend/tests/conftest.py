@@ -52,7 +52,7 @@ def sample_whitelist(sample_yaml_path: Path) -> EntityWhitelist:
 
 
 @pytest.fixture
-def test_settings(sample_yaml_path: Path) -> Settings:
+def test_settings(sample_yaml_path: Path, tmp_path: Path) -> Settings:
     """Konfigurasi Settings terisolasi untuk unit test."""
     return Settings(
         ha_base_url=TEST_HA_URL,
@@ -60,6 +60,11 @@ def test_settings(sample_yaml_path: Path) -> Settings:
         ha_request_timeout_seconds=2.0,
         ha_cache_ttl_seconds=30,
         greenhouse_config_path=str(sample_yaml_path),
+        sqlite_db_path=str(tmp_path / "test_research_logs.db"),
+        guardrail_config="A",
+        allow_guardrail_override=True,
+        rate_limit_per_minute=10,
+        guardrail_max_input_length=500,
         cors_origins="http://localhost:3000",
         app_env="test",
     )
