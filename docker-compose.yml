@@ -1,0 +1,66 @@
+# Docker Compose untuk deployment pada perangkat edge (Linux)
+# Pada Fase 3, layanan `backend`, `frontend`, dan `go2rtc` aktif bersama.
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: agro-backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      # Memastikan path konfigurasi, database, dan URL layanan internal sesuai di container
+      GREENHOUSE_CONFIG_PATH: /app/config/greenhouses.yaml
+      SQLITE_DB_PATH: /app/data/research_logs.db
+      GO2RTC_URL: http://go2rtc:1984
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+    volumes:
+      # Mount read-only agar container tidak dapat mengubah whitelist entity
+      - ./config:/app/config:ro
+      - ./data:/app/data
+    extra_hosts:
+      # Memungkinkan akses ke layanan di host edge (mis. Home Assistant / Ollama lokal)
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health', timeout=3)"
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: agro-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      # Komunikasi server-to-server internal; token HA tidak pernah diberikan ke container frontend
+      BACKEND_INTERNAL_URL: http://backend:8000
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  go2rtc:
+    image: alexxit/go2rtc:latest
+    container_name: agro-go2rtc
+    restart: unless-stopped
+    ports:
+      # Port API 1984 dibatasi ke localhost host-edge agar kredensial RTSP tidak terekspos ke LAN pengunjung
+      - "127.0.0.1:1984:1984"
+      - "8555:8555/tcp"
+      - "8555:8555/udp"
+    volumes:
+      - ./config/go2rtc.yaml:/config/go2rtc.yaml:ro

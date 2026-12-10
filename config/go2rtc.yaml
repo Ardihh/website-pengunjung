@@ -1,0 +1,23 @@
+# Konfigurasi go2rtc untuk streaming kamera greenhouse PD Agro Selaparang.
+# Ganti sumber stream di bawah ini dengan URL RTSP / ONVIF asli kamera Anda.
+# Contoh:
+#   gh1:
+#     - rtsp://user:password@192.168.1.101:554/stream1
+
+api:
+  listen: ":1984"
+
+rtsp:
+  listen: ":8554"
+
+webrtc:
+  listen: ":8555"
+  # Untuk WebRTC di jaringan LAN edge, buka komentar di bawah dan sesuaikan IP perangkat edge:
+  # candidates:
+  #   - 192.168.1.50:8555
+  #   - stun:8555
+
+streams:
+  gh1: []
+  gh2: []
+  gh3: []

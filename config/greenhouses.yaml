@@ -1,0 +1,36 @@
+# Daftar whitelist entity Home Assistant untuk portal pengunjung agrowisata PD Agro Selaparang.
+# ATURAN KEAMANAN:
+# - HANYA entity yang terdaftar di file ini yang boleh dibaca oleh backend gateway.
+# - Request terhadap entity di luar daftar ini akan otomatis ditolak.
+# - Ganti nilai "sensor.isi_entity_id_..." dengan entity_id sensor asli dari Home Assistant Anda.
+
+greenhouses:
+  - id: gh1
+    name: "Green House 1"
+    location: "Lombok Timur Block 1"
+    sensors:
+      suhu_air: "sensor.isi_entity_id_gh1_suhu_air"
+      ph_air: "sensor.isi_entity_id_gh1_ph_air"
+      tds: "sensor.isi_entity_id_gh1_tds"
+      level_tandon: "sensor.isi_entity_id_gh1_level_tandon"
+    camera_stream: "gh1"
+
+  - id: gh2
+    name: "Green House 2"
+    location: "Lombok Timur Block 2"
+    sensors:
+      suhu_air: "sensor.isi_entity_id_gh2_suhu_air"
+      ph_air: "sensor.isi_entity_id_gh2_ph_air"
+      tds: "sensor.isi_entity_id_gh2_tds"
+      level_tandon: "sensor.isi_entity_id_gh2_level_tandon"
+    camera_stream: "gh2"
+
+  - id: gh3
+    name: "Green House 3"
+    location: "Lombok Timur Block 3"
+    sensors:
+      suhu_air: "sensor.isi_entity_id_gh3_suhu_air"
+      ph_air: "sensor.isi_entity_id_gh3_ph_air"
+      tds: "sensor.isi_entity_id_gh3_tds"
+      level_tandon: "sensor.isi_entity_id_gh3_level_tandon"
+    camera_stream: "gh3"

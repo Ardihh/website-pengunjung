@@ -1,0 +1,13 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-kebun-50 text-kebun-950 antialiased selection:bg-kebun-200 selection:text-kebun-950;
+  }
+}
