@@ -1,5 +1,5 @@
 import type { SensorRangeMap, SensorRangeThreshold } from "@/lib/sensor-ranges";
-import type { SensorReading } from "@/types/greenhouse";
+import type { GreenhouseStatus, SensorReading } from "@/types/greenhouse";
 
 export interface SensorGuideInfo {
   key: string;
@@ -115,6 +115,31 @@ export function evaluateSensorHealth(
   }
 
   return { tone: "perhatian", level: "bahaya", label: "Di luar batas" };
+}
+
+/**
+ * Menghasilkan ringkasan kondisi satu baris yang ramah wisatawan untuk kartu Beranda,
+ * dievaluasi langsung dari konfigurasi `sensor_ranges.yaml`.
+ */
+export function summarizeGreenhouseCondition(
+  greenhouse: GreenhouseStatus,
+  rangeMap?: SensorRangeMap
+): { level: SensorStatusLevel; text: string } {
+  const readings = Object.values(greenhouse.sensors);
+  const evaluations = readings.map((sensor) =>
+    evaluateSensorHealth(sensor.key, sensor, rangeMap)
+  );
+
+  if (evaluations.some((ev) => ev.level === "bahaya")) {
+    return { level: "bahaya", text: "Kondisi tanaman: di luar batas" };
+  }
+  if (evaluations.some((ev) => ev.level === "perhatian")) {
+    return { level: "perhatian", text: "Kondisi tanaman: perlu perhatian" };
+  }
+  if (greenhouse.online) {
+    return { level: "normal", text: "Kondisi tanaman: baik" };
+  }
+  return { level: "offline", text: "Kondisi tanaman: data sedang offline" };
 }
 
 /** Memformat timestamp ISO ke format relatif bahasa Indonesia ("2 menit lalu"). */

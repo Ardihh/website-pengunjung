@@ -103,6 +103,19 @@ export function TanyaKebunWidget() {
     }
   };
 
+  useEffect(() => {
+    const handleOpenChat = (event: Event) => {
+      const customEvent = event as CustomEvent<{ question?: string }>;
+      setIsOpen(true);
+      const q = customEvent.detail?.question?.trim();
+      if (q) {
+        void submitQuestion(q);
+      }
+    };
+    window.addEventListener("buka-tanya-kebun", handleOpenChat);
+    return () => window.removeEventListener("buka-tanya-kebun", handleOpenChat);
+  });
+
   const handleReset = () => {
     setSessionId(createSessionId());
     setMessages([
