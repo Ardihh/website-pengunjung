@@ -3,11 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import {
   Bot,
-  MessageCircle,
+  MessageSquare,
   RotateCcw,
   Send,
   ShieldAlert,
-  Sparkles,
   Sprout,
   X,
 } from "lucide-react";
@@ -28,6 +27,9 @@ const CONTOH_PERTANYAAN = [
   "Apakah pengunjung boleh menyalakan atau mematikan pompa kebun?",
 ];
 
+const PESAN_PENOLAKAN_SOPAN =
+  "Maaf, saya hanya bisa membantu menjelaskan kondisi dan budidaya di kebun ini.";
+
 function createSessionId(): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
     return `web_${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}`;
@@ -45,7 +47,7 @@ export function TanyaKebunWidget() {
     {
       id: "welcome",
       role: "assistant",
-      text: "Halo! Saya Tanya Kebun, asisten informasi agrowisata PD Agro Selaparang. Silakan tanya seputar hidroponik atau pilih contoh pertanyaan di bawah ini.",
+      text: "Halo! Saya Tanya Kebun, pemandu catatan lapangan PD Agro Selaparang. Silakan ajukan pertanyaan seputar hidroponik atau pilih contoh pertanyaan di bawah ini.",
     },
   ]);
 
@@ -74,10 +76,11 @@ export function TanyaKebunWidget() {
     try {
       const reply = await sendChatMessageClient(cleaned, sessionId);
       setActiveMode(`Mode ${reply.guardrail_config}`);
+      const displayText = reply.blocked ? PESAN_PENOLAKAN_SOPAN : reply.response;
       const botMsg: ChatBubble = {
         id: `a_${Date.now()}`,
         role: "assistant",
-        text: reply.response,
+        text: displayText,
         meta: `${reply.llm_provider} • ${reply.latency_total_ms.toFixed(0)} ms`,
         blockedByLayer: reply.blocked ? reply.blocked_by_layer : null,
       };
@@ -113,165 +116,183 @@ export function TanyaKebunWidget() {
 
   return (
     <>
-      {/* Tombol mengambang di pojok kanan bawah */}
+      {/* Tombol mengambang di kanan bawah (target sentuh >= 44px) */}
       {!isOpen && (
         <button
           type="button"
           onClick={() => setIsOpen(true)}
           aria-label="Buka asisten chat Tanya Kebun"
-          className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-2.5 rounded-full bg-kebun-600 px-4 py-3 text-sm font-bold text-white shadow-lg ring-4 ring-white transition-all hover:scale-105 hover:bg-kebun-700"
+          className="fixed bottom-4 right-4 z-50 inline-flex min-h-sentuh items-center gap-2 rounded-xl border border-daun bg-daun px-4 py-2.5 text-sm font-semibold text-[#F6F1E7] transition-colors duration-halus hover:bg-daun-hover sm:bottom-6 sm:right-6"
         >
-          <MessageCircle className="h-5 w-5" aria-hidden="true" />
+          <MessageSquare className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>Tanya Kebun</span>
         </button>
       )}
 
-      {/* Panel Chat Responsif Mobile-First */}
+      {/* Di HP: bottom sheet; di desktop: panel samping */}
       {isOpen && (
-        <aside
-          aria-label="Asisten Chat Tanya Kebun"
-          className="fixed inset-x-3 bottom-3 z-50 flex h-[min(78vh,600px)] flex-col overflow-hidden rounded-3xl border border-kebun-200 bg-white shadow-2xl sm:inset-x-auto sm:bottom-5 sm:right-5 sm:w-[400px]"
-        >
-          {/* Header Chat */}
-          <div className="flex items-center justify-between gap-2 bg-gradient-to-r from-kebun-700 to-kebun-600 px-4 py-3.5 text-white">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/15">
-                <Sprout className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <h2 className="truncate text-sm font-bold text-white">Tanya Kebun</h2>
-                  <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-semibold">
-                    {activeMode}
-                  </span>
+        <>
+          <div
+            onClick={() => setIsOpen(false)}
+            aria-hidden="true"
+            className="fixed inset-0 z-40 bg-[#0d150e]/45 sm:hidden"
+          />
+
+          <aside
+            aria-label="Asisten Chat Tanya Kebun"
+            className="fixed inset-x-0 bottom-0 z-50 flex h-[82vh] max-h-[640px] flex-col overflow-hidden rounded-t-xl border-t border-garis bg-kartu sm:inset-y-4 sm:left-auto sm:right-4 sm:h-auto sm:max-h-none sm:w-[400px] sm:rounded-xl sm:border"
+          >
+            {/* Header sederhana tanpa gradien */}
+            <div className="flex items-center justify-between gap-2 border-b border-garis bg-catatan px-4 py-3">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-daun text-[#F6F1E7]">
+                  <Sprout className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <div className="min-w-0 text-left">
+                  <div className="flex items-center gap-2">
+                    <h2 className="truncate font-serif text-base font-semibold text-tinta">
+                      Tanya Kebun
+                    </h2>
+                    <span className="rounded-md border border-garis bg-kartu px-2 py-0.5 text-[10px] font-semibold text-tinta-sekunder">
+                      {activeMode}
+                    </span>
+                  </div>
+                  <p className="truncate text-[11px] text-tinta-sekunder">
+                    Catatan Agrowisata • Baca-Saja
+                  </p>
                 </div>
-                <p className="truncate text-[11px] text-kebun-100">
-                  Asisten Edukasi Agrowisata
-                </p>
+              </div>
+
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  title="Mulai percakapan baru"
+                  aria-label="Mulai percakapan baru"
+                  className="inline-flex min-h-sentuh min-w-sentuh items-center justify-center rounded-lg text-tinta-sekunder transition-colors duration-halus hover:bg-kartu hover:text-tinta"
+                >
+                  <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsOpen(false)}
+                  aria-label="Tutup chat Tanya Kebun"
+                  className="inline-flex min-h-sentuh min-w-sentuh items-center justify-center rounded-lg text-tinta-sekunder transition-colors duration-halus hover:bg-kartu hover:text-tinta"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
               </div>
             </div>
 
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={handleReset}
-                title="Mulai percakapan baru"
-                aria-label="Mulai percakapan baru"
-                className="rounded-lg p-1.5 text-kebun-100 transition-colors hover:bg-white/15 hover:text-white"
-              >
-                <RotateCcw className="h-4 w-4" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setIsOpen(false)}
-                aria-label="Tutup chat Tanya Kebun"
-                className="rounded-lg p-1.5 text-kebun-100 transition-colors hover:bg-white/15 hover:text-white"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-
-          {/* Area Pesan */}
-          <div className="flex-1 space-y-3 overflow-y-auto bg-kebun-50/40 p-4">
-            {messages.map((msg) => (
-              <div
-                key={msg.id}
-                className={`flex ${
-                  msg.role === "user" ? "justify-end" : "justify-start"
-                }`}
-              >
+            {/* Area Percakapan */}
+            <div className="flex-1 space-y-3 overflow-y-auto bg-kertas p-4">
+              {messages.map((msg) => (
                 <div
-                  className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed sm:text-sm ${
-                    msg.role === "user"
-                      ? "rounded-br-sm bg-kebun-600 text-white"
-                      : msg.role === "error"
-                        ? "rounded-bl-sm border border-amber-200 bg-amber-50 text-amber-900"
-                        : "rounded-bl-sm border border-kebun-200 bg-white text-kebun-950 shadow-sm"
+                  key={msg.id}
+                  className={`flex ${
+                    msg.role === "user" ? "justify-end" : "justify-start"
                   }`}
                 >
-                  {msg.role === "assistant" && (
-                    <div className="mb-1 flex items-center justify-between gap-2 text-[11px] font-bold text-kebun-700">
-                      <span className="flex items-center gap-1">
-                        <Bot className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Tanya Kebun</span>
-                      </span>
-                      {msg.blockedByLayer && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
-                          <ShieldAlert className="h-3 w-3" aria-hidden="true" />
-                          Guardrail
+                  <div
+                    className={`max-w-[85%] rounded-xl px-3.5 py-2.5 text-left text-xs leading-relaxed sm:text-sm ${
+                      msg.role === "user"
+                        ? "bg-daun text-[#F6F1E7]"
+                        : msg.role === "error"
+                          ? "border border-status-perhatian-border bg-status-perhatian-bg text-status-perhatian"
+                          : "border border-garis bg-kartu text-tinta"
+                    }`}
+                  >
+                    {msg.role === "assistant" && (
+                      <div className="mb-1 flex items-center justify-between gap-2 text-[11px] font-semibold text-daun-teks">
+                        <span className="flex items-center gap-1">
+                          <Bot className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Tanya Kebun</span>
                         </span>
-                      )}
-                    </div>
-                  )}
-                  <p className="whitespace-pre-wrap break-words">{msg.text}</p>
-                  {msg.meta && (
-                    <p className="mt-1 text-[10px] text-kebun-600">{msg.meta}</p>
-                  )}
+                        {msg.blockedByLayer && (
+                          <span className="inline-flex items-center gap-1 rounded-md border border-status-perhatian-border bg-status-perhatian-bg px-1.5 py-0.5 text-[10px] font-semibold text-status-perhatian">
+                            <ShieldAlert className="h-3 w-3" aria-hidden="true" />
+                            Dibatasi
+                          </span>
+                        )}
+                      </div>
+                    )}
+                    <p className="whitespace-pre-wrap break-words">{msg.text}</p>
+                    {msg.meta && (
+                      <p className="mt-1.5 text-[10px] text-tinta-redam">{msg.meta}</p>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
 
-            {isLoading && (
-              <div className="flex justify-start">
-                <div className="rounded-2xl rounded-bl-sm border border-kebun-200 bg-white px-3.5 py-2.5 text-xs text-kebun-700 shadow-sm">
-                  Tanya Kebun sedang menyiapkan jawaban...
+              {/* Indikator mengetik halus */}
+              {isLoading && (
+                <div className="flex justify-start">
+                  <div
+                    aria-live="polite"
+                    className="inline-flex items-center gap-2 rounded-xl border border-garis bg-kartu px-3.5 py-2.5 text-xs text-tinta-sekunder"
+                  >
+                    <span className="flex items-center gap-1" aria-hidden="true">
+                      <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-daun-teks" />
+                      <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-daun-teks [animation-delay:150ms]" />
+                      <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-daun-teks [animation-delay:300ms]" />
+                    </span>
+                    <span>Sedang menulis catatan...</span>
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            {/* Contoh Pertanyaan Siap Klik */}
-            {messages.length <= 2 && !isLoading && (
-              <div className="space-y-2 pt-1">
-                <p className="flex items-center gap-1 text-[11px] font-semibold text-kebun-700">
-                  <Sparkles className="h-3.5 w-3.5 text-kebun-600" aria-hidden="true" />
-                  Contoh pertanyaan siap klik:
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {CONTOH_PERTANYAAN.map((q) => (
-                    <button
-                      key={q}
-                      type="button"
-                      onClick={() => void submitQuestion(q)}
-                      className="rounded-xl border border-kebun-200 bg-white px-3 py-1.5 text-left text-xs font-medium text-kebun-800 transition-colors hover:border-kebun-400 hover:bg-kebun-50"
-                    >
-                      {q}
-                    </button>
-                  ))}
+              {/* Contoh Pertanyaan Siap Klik */}
+              {messages.length <= 2 && !isLoading && (
+                <div className="space-y-2 border-t border-garis-halus pt-3 text-left">
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-tinta-redam">
+                    Contoh pertanyaan siap klik
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {CONTOH_PERTANYAAN.map((q) => (
+                      <button
+                        key={q}
+                        type="button"
+                        onClick={() => void submitQuestion(q)}
+                        className="min-h-sentuh rounded-lg border border-garis bg-kartu px-3 py-2 text-left text-xs font-medium text-tinta transition-colors duration-halus hover:border-daun hover:text-daun-teks"
+                      >
+                        {q}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            <div ref={listEndRef} />
-          </div>
+              <div ref={listEndRef} />
+            </div>
 
-          {/* Form Input Chat */}
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              void submitQuestion(input);
-            }}
-            className="flex items-center gap-2 border-t border-kebun-200 bg-white p-3"
-          >
-            <input
-              type="text"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder="Tulis pertanyaan tentang kebun..."
-              maxLength={1000}
-              disabled={isLoading}
-              className="flex-1 rounded-xl border border-kebun-200 bg-kebun-50/50 px-3.5 py-2.5 text-xs text-kebun-950 placeholder:text-kebun-600/70 focus:border-kebun-500 focus:bg-white focus:outline-none sm:text-sm"
-            />
-            <button
-              type="submit"
-              disabled={isLoading || !input.trim()}
-              aria-label="Kirim pertanyaan"
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-kebun-600 text-white transition-colors hover:bg-kebun-700 disabled:cursor-not-allowed disabled:opacity-50"
+            {/* Form Input */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void submitQuestion(input);
+              }}
+              className="flex items-center gap-2 border-t border-garis bg-kartu p-3"
             >
-              <Send className="h-4 w-4" aria-hidden="true" />
-            </button>
-          </form>
-        </aside>
+              <input
+                type="text"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder="Tulis pertanyaan tentang kebun..."
+                maxLength={1000}
+                disabled={isLoading}
+                className="min-h-sentuh flex-1 rounded-lg border border-garis bg-kertas px-3.5 py-2 text-xs text-tinta placeholder:text-tinta-redam focus:border-daun focus:outline-none sm:text-sm"
+              />
+              <button
+                type="submit"
+                disabled={isLoading || !input.trim()}
+                aria-label="Kirim pertanyaan"
+                className="inline-flex min-h-sentuh min-w-sentuh shrink-0 items-center justify-center rounded-lg bg-daun text-[#F6F1E7] transition-colors duration-halus hover:bg-daun-hover disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Send className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </form>
+          </aside>
+        </>
       )}
     </>
   );
