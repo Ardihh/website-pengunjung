@@ -305,11 +305,11 @@ export function LiveCameraPlayer({
     <section aria-labelledby="judul-kamera-live" className="space-y-3">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2">
-          <Video className="h-5 w-5 text-kebun-600" aria-hidden="true" />
-          <h2 id="judul-kamera-live" className="text-lg font-bold text-kebun-950">
+          <Video className="h-5 w-5 text-primer-teks" aria-hidden="true" />
+          <h2 id="judul-kamera-live" className="text-lg font-bold text-teks">
             Kamera Live {ghName}
           </h2>
-          <span className="rounded-full bg-kebun-100 px-2.5 py-0.5 text-[11px] font-semibold text-kebun-800">
+          <span className="rounded-full bg-latar-aksen px-2.5 py-0.5 text-[11px] font-semibold text-primer-teks">
             {streamName}
           </span>
         </div>
@@ -318,7 +318,7 @@ export function LiveCameraPlayer({
         <div
           role="group"
           aria-label="Mode pemutaran kamera"
-          className="inline-flex items-center gap-1 self-start rounded-xl border border-kebun-200 bg-white p-1 shadow-sm sm:self-auto"
+          className="inline-flex items-center gap-1 self-start rounded-xl border border-batas bg-white p-1 shadow-sm sm:self-auto"
         >
           {(
             [
@@ -333,8 +333,8 @@ export function LiveCameraPlayer({
               onClick={() => setPreference(tab.id)}
               className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
                 preference === tab.id
-                  ? "bg-kebun-600 text-white"
-                  : "text-kebun-800 hover:bg-kebun-50"
+                  ? "bg-primer text-white"
+                  : "text-primer-teks hover:bg-primer-lembut"
               }`}
             >
               {tab.label}
@@ -343,16 +343,16 @@ export function LiveCameraPlayer({
         </div>
       </div>
 
-      <div className="relative aspect-video w-full overflow-hidden rounded-3xl border border-kebun-200 bg-kebun-950 shadow-card">
+      <div className="relative aspect-video w-full overflow-hidden rounded-3xl border border-batas bg-teks shadow-kartu">
         {/* Badge status siaran */}
         <div className="pointer-events-none absolute left-3 top-3 z-20 flex items-center gap-2">
           <span
             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold backdrop-blur-md ${
               connState === "webrtc" || connState === "hls"
-                ? "bg-kebun-600/90 text-white"
+                ? "bg-primer text-white"
                 : connState === "snapshot"
-                  ? "bg-white/90 text-kebun-950"
-                  : "bg-black/60 text-kebun-100"
+                  ? "bg-white/90 text-teks"
+                  : "bg-black/60 text-white"
             }`}
           >
             {connState === "webrtc" || connState === "hls" ? (
@@ -410,16 +410,16 @@ export function LiveCameraPlayer({
           (connState === "snapshot" && snapshotError)) && (
           <div
             className={`absolute inset-0 z-10 flex flex-col items-center justify-center p-6 text-center text-white ${
-              connState === "connecting" ? "bg-kebun-950/70 backdrop-blur-sm" : "bg-kebun-950"
+              connState === "connecting" ? "bg-black/70 backdrop-blur-sm" : "bg-teks"
             }`}
           >
             {connState === "checking" || connState === "connecting" ? (
               <Loader2
-                className="h-8 w-8 animate-spin text-kebun-300"
+                className="h-8 w-8 animate-spin text-white/70"
                 aria-hidden="true"
               />
             ) : (
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 text-kebun-200">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 text-white/80">
                 <VideoOff className="h-6 w-6" aria-hidden="true" />
               </div>
             )}
@@ -434,7 +434,7 @@ export function LiveCameraPlayer({
                     : "Menyiapkan Siaran Kamera..."}
             </p>
 
-            <p className="mt-1 max-w-md text-xs leading-relaxed text-kebun-200">
+            <p className="mt-1 max-w-md text-xs leading-relaxed text-white/80">
               {connState === "snapshot" && snapshotError
                 ? "Pastikan kamera RTSP greenhouse sudah dikonfigurasi di go2rtc."
                 : statusMessage}
@@ -447,7 +447,7 @@ export function LiveCameraPlayer({
                 <button
                   type="button"
                   onClick={() => setRetryCounter((prev) => prev + 1)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-kebun-600 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-kebun-500"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-primer px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-primer"
                 >
                   <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                   Coba Sambungkan Ulang

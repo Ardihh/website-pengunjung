@@ -44,7 +44,7 @@ export default async function GreenhouseDetailPage({ params }: PageProps) {
             </p>
             <Link
               href="/"
-              className="inline-block rounded-xl bg-kebun-600 px-4 py-2 text-xs font-semibold text-white hover:bg-kebun-700"
+              className="inline-block rounded-xl bg-primer px-4 py-2 text-xs font-semibold text-white hover:bg-primer-hover"
             >
               Kembali ke Beranda
             </Link>

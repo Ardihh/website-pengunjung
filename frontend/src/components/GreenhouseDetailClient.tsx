@@ -30,7 +30,7 @@ interface GreenhouseDetailClientProps {
 }
 
 const HEALTH_BADGE_STYLE = {
-  ideal: "border-kebun-200 bg-kebun-100 text-kebun-800",
+  ideal: "border-batas bg-latar-aksen text-primer-teks",
   perhatian: "border-amber-200 bg-amber-100 text-amber-800",
   offline: "border-slate-200 bg-slate-100 text-slate-600",
 } as const;
@@ -74,7 +74,7 @@ export function GreenhouseDetailClient({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 self-start rounded-xl border border-kebun-200 bg-white px-3.5 py-2 text-xs font-semibold text-kebun-800 shadow-sm transition-colors hover:bg-kebun-50"
+          className="inline-flex items-center gap-1.5 self-start rounded-xl border border-batas bg-white px-3.5 py-2 text-xs font-semibold text-primer-teks shadow-sm transition-colors hover:bg-primer-lembut"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Kembali ke Beranda
@@ -88,8 +88,8 @@ export function GreenhouseDetailClient({
                 href={`/greenhouse/${item.id}`}
                 className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors ${
                   item.id === gh.id
-                    ? "bg-kebun-600 text-white shadow-sm"
-                    : "border border-kebun-200 bg-white text-kebun-800 hover:bg-kebun-50"
+                    ? "bg-primer text-white shadow-sm"
+                    : "border border-batas bg-white text-primer-teks hover:bg-primer-lembut"
                 }`}
               >
                 {item.name}
@@ -100,22 +100,22 @@ export function GreenhouseDetailClient({
       </div>
 
       {/* Header Identitas Greenhouse */}
-      <section className="rounded-3xl border border-kebun-200/80 bg-white p-5 shadow-card sm:p-6">
+      <section className="rounded-3xl border border-batas bg-white p-5 shadow-kartu sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-2xl font-extrabold tracking-tight text-kebun-950 sm:text-3xl">
+              <h1 className="text-2xl font-extrabold tracking-tight text-teks sm:text-3xl">
                 {gh.name}
               </h1>
               <StatusBadge online={gh.online} />
             </div>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-kebun-700">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-primer-teks">
               <span className="inline-flex items-center gap-1">
-                <MapPin className="h-3.5 w-3.5 text-kebun-600" aria-hidden="true" />
+                <MapPin className="h-3.5 w-3.5 text-primer-teks" aria-hidden="true" />
                 {gh.location}
               </span>
               <span className="inline-flex items-center gap-1">
-                <Clock className="h-3.5 w-3.5 text-kebun-600" aria-hidden="true" />
+                <Clock className="h-3.5 w-3.5 text-primer-teks" aria-hidden="true" />
                 Update sensor: {formatWaktuWita(gh.last_updated)}
               </span>
             </div>
@@ -125,7 +125,7 @@ export function GreenhouseDetailClient({
             type="button"
             onClick={() => void handleRefresh()}
             disabled={isRefreshing}
-            className="inline-flex items-center justify-center gap-2 self-start rounded-xl border border-kebun-300 bg-kebun-50 px-4 py-2.5 text-xs font-semibold text-kebun-800 transition-colors hover:bg-kebun-100 disabled:opacity-60 sm:self-auto"
+            className="inline-flex items-center justify-center gap-2 self-start rounded-xl border border-batas bg-primer-lembut px-4 py-2.5 text-xs font-semibold text-primer-teks transition-colors hover:bg-latar-aksen disabled:opacity-60 sm:self-auto"
           >
             <RefreshCw
               className={`h-3.5 w-3.5 ${isRefreshing ? "animate-spin" : ""}`}
@@ -159,17 +159,17 @@ export function GreenhouseDetailClient({
           <div>
             <h2
               id="judul-sensor-detail"
-              className="text-lg font-bold text-kebun-950 sm:text-xl"
+              className="text-lg font-bold text-teks sm:text-xl"
             >
               Pembacaan Sensor &amp; Arti Nilai
             </h2>
-            <p className="text-xs text-kebun-700 sm:text-sm">
+            <p className="text-xs text-teks-sekunder sm:text-sm">
               Penjelasan parameter kualitas air dan nutrisi agar pengunjung mudah memahami kondisi tanaman.
             </p>
           </div>
           <Link
             href="/edukasi"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-kebun-700 underline decoration-kebun-300 hover:text-kebun-950"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-primer-teks underline decoration-kebun-300 hover:text-teks"
           >
             <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
             Buka Halaman Edukasi Lengkap
@@ -184,20 +184,20 @@ export function GreenhouseDetailClient({
             return (
               <article
                 key={sensor.key}
-                className="flex flex-col justify-between rounded-2xl border border-kebun-200/80 bg-white p-5 shadow-card"
+                className="flex flex-col justify-between rounded-2xl border border-batas bg-white p-5 shadow-kartu"
               >
                 <div>
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-2.5">
-                      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-kebun-100 text-kebun-700">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-latar-aksen text-primer-teks">
                         <SensorIcon sensorKey={sensor.key} className="h-5 w-5" />
                       </span>
                       <div>
-                        <h3 className="text-base font-bold text-kebun-950">
+                        <h3 className="text-base font-bold text-teks">
                           {guide?.title ?? sensor.label}
                         </h3>
                         {guide && (
-                          <p className="text-xs font-medium text-kebun-700">
+                          <p className="text-xs font-medium text-teks-sekunder">
                             Rentang ideal: {guide.idealRangeLabel}
                           </p>
                         )}
@@ -211,14 +211,14 @@ export function GreenhouseDetailClient({
                     </span>
                   </div>
 
-                  <div className="mt-4 rounded-xl bg-kebun-50 px-4 py-3">
-                    <p className="text-[11px] font-semibold uppercase tracking-wide text-kebun-700">
+                  <div className="mt-4 rounded-xl bg-primer-lembut px-4 py-3">
+                    <p className="text-[11px] font-semibold uppercase tracking-wide text-teks-sekunder">
                       Nilai Saat Ini
                     </p>
                     <p
                       className={`mt-0.5 text-2xl font-extrabold tracking-tight ${
                         sensor.available
-                          ? "text-kebun-950"
+                          ? "text-teks"
                           : "text-lg font-semibold text-slate-400"
                       }`}
                     >
@@ -227,29 +227,29 @@ export function GreenhouseDetailClient({
                   </div>
 
                   {guide ? (
-                    <div className="mt-4 space-y-2.5 text-xs leading-relaxed text-kebun-800 sm:text-sm">
+                    <div className="mt-4 space-y-2.5 text-xs leading-relaxed text-primer-teks sm:text-sm">
                       <p>
-                        <span className="font-bold text-kebun-950">
+                        <span className="font-bold text-teks">
                           Apa artinya?{" "}
                         </span>
                         {guide.detailedExplanation}
                       </p>
-                      <div className="flex items-start gap-2 rounded-xl border border-kebun-100 bg-tanah-50 p-3 text-xs text-kebun-800">
+                      <div className="flex items-start gap-2 rounded-xl border border-batas-halus bg-hangat-lembut p-3 text-xs text-primer-teks">
                         <Info
-                          className="mt-0.5 h-4 w-4 shrink-0 text-kebun-600"
+                          className="mt-0.5 h-4 w-4 shrink-0 text-primer-teks"
                           aria-hidden="true"
                         />
                         <p>{guide.tipPengunjung}</p>
                       </div>
                     </div>
                   ) : (
-                    <p className="mt-4 text-xs text-kebun-700">
+                    <p className="mt-4 text-xs text-teks-sekunder">
                       Sensor tambahan yang dipantau dari sistem greenhouse.
                     </p>
                   )}
                 </div>
 
-                <p className="mt-4 border-t border-kebun-100 pt-3 text-[11px] text-kebun-700">
+                <p className="mt-4 border-t border-batas-halus pt-3 text-[11px] text-teks-sekunder">
                   Pembaruan sensor: {formatWaktuWita(sensor.last_updated)}
                 </p>
               </article>
@@ -259,13 +259,13 @@ export function GreenhouseDetailClient({
       </section>
 
       {/* Catatan Keamanan Read-Only */}
-      <section className="flex items-start gap-3 rounded-2xl border border-kebun-200 bg-white p-4 text-xs leading-relaxed text-kebun-800 shadow-sm sm:text-sm">
+      <section className="flex items-start gap-3 rounded-2xl border border-batas bg-white p-4 text-xs leading-relaxed text-primer-teks shadow-sm sm:text-sm">
         <ShieldCheck
-          className="mt-0.5 h-5 w-5 shrink-0 text-kebun-600"
+          className="mt-0.5 h-5 w-5 shrink-0 text-primer-teks"
           aria-hidden="true"
         />
         <p>
-          <span className="font-bold text-kebun-950">
+          <span className="font-bold text-teks">
             Informasi Keamanan Sistem IoT:
           </span>{" "}
           Halaman ini bersifat baca-saja (<em>read-only</em>) dan mengambil data dari cache
