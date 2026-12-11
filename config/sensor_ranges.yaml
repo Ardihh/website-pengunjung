@@ -30,8 +30,8 @@ sensors:
     attention_max: 1500.0
 
   level_tandon:
-    # isi sesuai standar budidaya (satuan %)
-    normal_min: 50.0
-    normal_max: 100.0
-    attention_min: 25.0
-    attention_max: 100.0
+    # isi sesuai standar budidaya (satuan m / kedalaman tandon)
+    normal_min: null
+    normal_max: null
+    attention_min: null
+    attention_max: null
