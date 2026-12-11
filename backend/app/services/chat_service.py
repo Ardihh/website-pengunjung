@@ -43,6 +43,8 @@ class ChatService:
         messages: list[ChatMessage] = []
         if context.system_prompt:
             messages.append(ChatMessage(role="system", content=context.system_prompt))
+        if context.conversation_history:
+            messages.extend(context.conversation_history)
         messages.append(ChatMessage(role="user", content=context.user_prompt))
 
         tools = context.tools or None
@@ -102,12 +104,24 @@ class ChatService:
         has_explicit_session = payload.session_id is not None
         session_id = payload.session_id or uuid.uuid4().hex[:16]
 
+        history_messages: list[ChatMessage] = []
+        if has_explicit_session:
+            for prev_user, prev_assistant in self._log_service.get_session_history(
+                session_id=session_id,
+                guardrail_config=active_config,
+            ):
+                history_messages.append(ChatMessage(role="user", content=prev_user))
+                history_messages.append(
+                    ChatMessage(role="assistant", content=prev_assistant)
+                )
+
         context = GuardrailContext(
             session_id=session_id,
             has_explicit_session=has_explicit_session,
             client_ip=client_ip,
             guardrail_config=active_config,
             user_prompt=payload.message,
+            conversation_history=history_messages,
             llm_provider=self._llm_provider.provider_name,
             llm_model=self._llm_provider.model_name,
         )

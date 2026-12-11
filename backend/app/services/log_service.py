@@ -93,6 +93,33 @@ class ResearchLogService:
             session.refresh(entry)
             return entry
 
+    def get_session_history(
+        self,
+        session_id: str,
+        guardrail_config: str,
+        limit_turns: int = 8,
+    ) -> list[tuple[str, str]]:
+        """Mengambil riwayat percakapan aman (tidak diblokir) pada sesi & konfigurasi yang sama."""
+        if not session_id or limit_turns <= 0:
+            return []
+
+        statement = (
+            select(ChatResearchLog)
+            .where(ChatResearchLog.session_id == session_id)
+            .where(ChatResearchLog.guardrail_config == guardrail_config.upper())
+            .where(ChatResearchLog.blocked.is_(False))
+            .order_by(ChatResearchLog.id.desc())
+            .limit(limit_turns)
+        )
+        with Session(self._engine) as session:
+            rows = list(session.exec(statement).all())
+
+        history: list[tuple[str, str]] = []
+        for row in reversed(rows):
+            if row.user_prompt.strip() and row.final_response.strip():
+                history.append((row.user_prompt, row.final_response))
+        return history
+
     def list_logs(
         self,
         guardrail_config: str | None = None,

@@ -5,7 +5,7 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
-from app.services.llm.base import ToolCall, ToolDefinition
+from app.services.llm.base import ChatMessage, ToolCall, ToolDefinition
 
 ToolExecutorFn = Callable[[ToolCall], Awaitable[str]]
 
@@ -19,6 +19,7 @@ class GuardrailContext:
     client_ip: str
     guardrail_config: Literal["A", "B", "C", "D", "E"]
     user_prompt: str
+    conversation_history: list[ChatMessage] = field(default_factory=list)
     system_prompt: str | None = None
     tools: list[ToolDefinition] = field(default_factory=list)
     tool_executor: ToolExecutorFn | None = None
