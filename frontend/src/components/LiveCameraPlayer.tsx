@@ -21,7 +21,7 @@ import type { CameraStatusResponse } from "@/types/greenhouse";
 interface LiveCameraPlayerProps {
   ghId: string;
   ghName: string;
-  streamName: string;
+  onLiveChange?: (isLive: boolean) => void;
 }
 
 type StreamPreference = "auto" | "hls" | "snapshot";
@@ -62,7 +62,7 @@ async function waitForIceGathering(
 export function LiveCameraPlayer({
   ghId,
   ghName,
-  streamName,
+  onLiveChange,
 }: LiveCameraPlayerProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const pcRef = useRef<RTCPeerConnection | null>(null);
@@ -96,6 +96,14 @@ export function LiveCameraPlayer({
   }, []);
 
   useEffect(() => {
+    onLiveChange?.(
+      connState === "webrtc" ||
+        connState === "hls" ||
+        Boolean(statusInfo?.online)
+    );
+  }, [connState, statusInfo?.online, onLiveChange]);
+
+  useEffect(() => {
     let cancelled = false;
 
     const startHls = (isFallback: boolean) => {
@@ -109,7 +117,7 @@ export function LiveCameraPlayer({
       setStatusMessage(
         isFallback
           ? "WebRTC tidak tersedia di jaringan ini, beralih ke HLS..."
-          : "Menghubungkan stream HLS..."
+          : "Menghubungkan siaran HLS..."
       );
 
       const hlsUrl = getCameraHlsStreamUrl(ghId);
@@ -125,9 +133,9 @@ export function LiveCameraPlayer({
         hls.on(Hls.Events.MANIFEST_PARSED, () => {
           if (cancelled) return;
           setConnState("hls");
-          setStatusMessage("Terhubung melalui HLS");
+          setStatusMessage("Terhubung melalui siaran HLS");
           void video.play().catch(() => {
-            // Abaikan jika browser menahan autoplay; kontrol tetap tersedia
+            // Biarkan kontrol video tersedia bila autoplay ditahan browser
           });
         });
 
@@ -141,7 +149,7 @@ export function LiveCameraPlayer({
           hlsRef.current = null;
           setConnState("error");
           setStatusMessage(
-            "Stream video belum tersedia. Anda dapat mencoba mode Snapshot atau menyegarkan ulang."
+            "Siaran video belum tersedia. Anda dapat mencoba mode Foto atau menyegarkan ulang."
           );
         });
 
@@ -155,13 +163,13 @@ export function LiveCameraPlayer({
         video.onloadedmetadata = () => {
           if (cancelled) return;
           setConnState("hls");
-          setStatusMessage("Terhubung melalui HLS");
+          setStatusMessage("Terhubung melalui siaran HLS");
           void video.play().catch(() => {});
         };
         video.onerror = () => {
           if (cancelled) return;
           setConnState("error");
-          setStatusMessage("Stream HLS gagal dimuat.");
+          setStatusMessage("Siaran HLS gagal dimuat.");
         };
         return;
       }
@@ -181,7 +189,7 @@ export function LiveCameraPlayer({
 
       cleanupMedia();
       setConnState("connecting");
-      setStatusMessage("Menghubungkan stream WebRTC latensi rendah...");
+      setStatusMessage("Menghubungkan siaran langsung latensi rendah...");
 
       const pc = new RTCPeerConnection({ iceServers: [] });
       pcRef.current = pc;
@@ -203,8 +211,7 @@ export function LiveCameraPlayer({
         if (event.streams && event.streams[0]) {
           video.srcObject = event.streams[0];
         } else {
-          const mediaStream = new MediaStream([event.track]);
-          video.srcObject = mediaStream;
+          video.srcObject = new MediaStream([event.track]);
         }
         setConnState("webrtc");
         setStatusMessage("Siaran langsung aktif (WebRTC)");
@@ -229,7 +236,10 @@ export function LiveCameraPlayer({
           return;
         }
 
-        const answer = await negotiateCameraWebRTC(ghId, pc.localDescription.sdp);
+        const answer = await negotiateCameraWebRTC(
+          ghId,
+          pc.localDescription.sdp
+        );
         if (cancelled) {
           window.clearTimeout(fallbackTimer);
           return;
@@ -251,7 +261,7 @@ export function LiveCameraPlayer({
       if (preference === "snapshot") {
         cleanupMedia();
         setConnState("snapshot");
-        setStatusMessage("Mode foto berkala (setiap 5 detik)");
+        setStatusMessage("Mode foto berkala (diperbarui tiap 5 detik)");
         return;
       }
 
@@ -289,7 +299,7 @@ export function LiveCameraPlayer({
     };
   }, [ghId, preference, retryCounter, cleanupMedia]);
 
-  // Penyegaran berkala khusus mode snapshot
+  // Penyegaran berkala khusus mode snapshot foto
   useEffect(() => {
     if (connState !== "snapshot") return;
     const timer = window.setInterval(() => {
@@ -300,25 +310,36 @@ export function LiveCameraPlayer({
 
   const isVideoVisible =
     connState === "webrtc" || connState === "hls" || connState === "connecting";
+  const isLivePlaying = connState === "webrtc" || connState === "hls";
 
   return (
-    <section aria-labelledby="judul-kamera-live" className="space-y-3">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-2">
-          <Video className="h-5 w-5 text-primer-teks" aria-hidden="true" />
-          <h2 id="judul-kamera-live" className="text-lg font-bold text-teks">
-            Kamera Live {ghName}
-          </h2>
-          <span className="rounded-full bg-latar-aksen px-2.5 py-0.5 text-[11px] font-semibold text-primer-teks">
-            {streamName}
+    <section
+      aria-labelledby="judul-kamera-live"
+      className="rounded-besar bg-latar-kartu p-4 shadow-kartu sm:p-6"
+    >
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-3 text-left">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primer-lembut text-primer-teks">
+            <Video className="h-5 w-5" aria-hidden="true" />
           </span>
+          <div>
+            <h2
+              id="judul-kamera-live"
+              className="text-lg font-extrabold tracking-tight text-teks sm:text-xl"
+            >
+              Kamera Live {ghName}
+            </h2>
+            <p className="text-xs text-teks-sekunder sm:text-sm">
+              Lihat suasana tanaman di dalam greenhouse secara langsung.
+            </p>
+          </div>
         </div>
 
-        {/* Pilihan mode pemutaran (WebRTC Otomatis / HLS / Snapshot) */}
+        {/* Pilihan mode pemutaran (WebRTC / HLS / Foto) */}
         <div
           role="group"
           aria-label="Mode pemutaran kamera"
-          className="inline-flex items-center gap-1 self-start rounded-xl border border-batas bg-white p-1 shadow-sm sm:self-auto"
+          className="inline-flex items-center gap-1 self-start rounded-pill bg-latar-lembut p-1 sm:self-auto"
         >
           {(
             [
@@ -331,10 +352,11 @@ export function LiveCameraPlayer({
               key={tab.id}
               type="button"
               onClick={() => setPreference(tab.id)}
-              className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
+              aria-pressed={preference === tab.id}
+              className={`inline-flex min-h-sentuh items-center justify-center rounded-pill px-4 text-xs font-bold transition-colors duration-lembut ${
                 preference === tab.id
-                  ? "bg-primer text-white"
-                  : "text-primer-teks hover:bg-primer-lembut"
+                  ? "bg-primer text-teks-terbalik shadow-kartu"
+                  : "text-teks-sekunder hover:text-teks"
               }`}
             >
               {tab.label}
@@ -343,26 +365,28 @@ export function LiveCameraPlayer({
         </div>
       </div>
 
-      <div className="relative aspect-video w-full overflow-hidden rounded-3xl border border-batas bg-teks shadow-kartu">
+      <div className="relative aspect-video w-full overflow-hidden rounded-besar bg-teks">
         {/* Badge status siaran */}
-        <div className="pointer-events-none absolute left-3 top-3 z-20 flex items-center gap-2">
+        <div className="pointer-events-none absolute left-3.5 top-3.5 z-20 flex items-center gap-2">
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold backdrop-blur-md ${
-              connState === "webrtc" || connState === "hls"
-                ? "bg-primer text-white"
+            className={`inline-flex items-center gap-1.5 rounded-pill px-3.5 py-1.5 text-xs font-bold shadow-kartu ${
+              isLivePlaying
+                ? "bg-hangat text-teks"
                 : connState === "snapshot"
-                  ? "bg-white/90 text-teks"
-                  : "bg-black/60 text-white"
+                  ? "bg-latar-kartu text-teks"
+                  : connState === "checking" || connState === "connecting"
+                    ? "bg-primer text-teks-terbalik"
+                    : "bg-status-offline-bg text-status-offline"
             }`}
           >
-            {connState === "webrtc" || connState === "hls" ? (
+            {isLivePlaying ? (
               <>
-                <Radio className="h-3.5 w-3.5 animate-pulse" aria-hidden="true" />
+                <Radio className="h-3.5 w-3.5" aria-hidden="true" />
                 LIVE • {connState.toUpperCase()}
               </>
             ) : connState === "snapshot" ? (
               <>
-                <Camera className="h-3.5 w-3.5" aria-hidden="true" />
+                <Camera className="h-3.5 w-3.5 text-primer-teks" aria-hidden="true" />
                 FOTO BERKALA
               </>
             ) : connState === "checking" || connState === "connecting" ? (
@@ -379,7 +403,7 @@ export function LiveCameraPlayer({
           </span>
         </div>
 
-        {/* Elemen video WebRTC / HLS */}
+        {/* Pemutar Video WebRTC / HLS */}
         <video
           ref={videoRef}
           autoPlay
@@ -396,37 +420,33 @@ export function LiveCameraPlayer({
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={getCameraSnapshotUrl(ghId, snapshotTick)}
-            alt={`Snapshot kamera ${ghName}`}
+            alt={`Foto terbaru kondisi ${ghName}`}
             onError={() => setSnapshotError(true)}
             className="h-full w-full object-cover"
           />
         )}
 
-        {/* Overlay Status Loading / Offline / Error */}
+        {/* Overlay Loading / Offline / Error */}
         {(connState === "checking" ||
           connState === "connecting" ||
           connState === "offline" ||
           connState === "error" ||
           (connState === "snapshot" && snapshotError)) && (
-          <div
-            className={`absolute inset-0 z-10 flex flex-col items-center justify-center p-6 text-center text-white ${
-              connState === "connecting" ? "bg-black/70 backdrop-blur-sm" : "bg-teks"
-            }`}
-          >
+          <div className="overlay-foto absolute inset-0 z-10 flex flex-col items-center justify-center bg-teks p-6 text-center text-teks-terbalik">
             {connState === "checking" || connState === "connecting" ? (
               <Loader2
-                className="h-8 w-8 animate-spin text-white/70"
+                className="h-9 w-9 animate-spin text-latar-lembut"
                 aria-hidden="true"
               />
             ) : (
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 text-white/80">
+              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primer-hover text-teks-terbalik">
                 <VideoOff className="h-6 w-6" aria-hidden="true" />
               </div>
             )}
 
-            <p className="mt-3 text-sm font-bold sm:text-base">
+            <p className="mt-3 text-sm font-bold text-teks-terbalik sm:text-base">
               {connState === "snapshot" && snapshotError
-                ? "Snapshot kamera belum tersedia"
+                ? "Foto kamera belum tersedia"
                 : connState === "offline"
                   ? `Kamera ${ghName} Sedang Offline`
                   : connState === "error"
@@ -434,31 +454,31 @@ export function LiveCameraPlayer({
                     : "Menyiapkan Siaran Kamera..."}
             </p>
 
-            <p className="mt-1 max-w-md text-xs leading-relaxed text-white/80">
+            <p className="mt-1.5 max-w-md text-xs leading-relaxed text-latar-lembut sm:text-sm">
               {connState === "snapshot" && snapshotError
-                ? "Pastikan kamera RTSP greenhouse sudah dikonfigurasi di go2rtc."
+                ? "Pastikan kamera greenhouse sudah tersambung ke layanan streaming."
                 : statusMessage}
             </p>
 
             {(connState === "offline" ||
               connState === "error" ||
               (connState === "snapshot" && snapshotError)) && (
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
                 <button
                   type="button"
                   onClick={() => setRetryCounter((prev) => prev + 1)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-primer px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-primer"
+                  className="inline-flex min-h-sentuh items-center gap-2 rounded-pill bg-primer px-5 py-2.5 text-xs font-bold text-teks-terbalik shadow-kartu transition-colors duration-lembut hover:bg-primer-hover"
                 >
-                  <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                  <RefreshCw className="h-4 w-4" aria-hidden="true" />
                   Coba Sambungkan Ulang
                 </button>
                 {preference !== "snapshot" && statusInfo?.go2rtc_reachable && (
                   <button
                     type="button"
                     onClick={() => setPreference("snapshot")}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white hover:bg-white/20"
+                    className="inline-flex min-h-sentuh items-center gap-2 rounded-pill bg-latar-kartu px-5 py-2.5 text-xs font-bold text-teks shadow-kartu transition-colors duration-lembut hover:bg-latar-lembut"
                   >
-                    <Camera className="h-3.5 w-3.5" aria-hidden="true" />
+                    <Camera className="h-4 w-4 text-primer-teks" aria-hidden="true" />
                     Coba Mode Foto
                   </button>
                 )}

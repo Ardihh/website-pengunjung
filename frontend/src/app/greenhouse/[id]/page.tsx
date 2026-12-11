@@ -7,6 +7,8 @@ import {
   fetchGreenhouseDetailServer,
   fetchGreenhousesServer,
 } from "@/lib/api";
+import { getAvailablePortalImages } from "@/lib/images";
+import { loadSensorRanges } from "@/lib/sensor-ranges";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +20,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { id } = await params;
   const { data } = await fetchGreenhouseDetailServer(id);
   return {
-    title: data ? `${data.name} - Monitoring Sensor` : "Detail Greenhouse",
+    title: data
+      ? `${data.name} - Agrowisata PD Agro Selaparang`
+      : "Detail Greenhouse",
   };
 }
 
@@ -35,19 +39,21 @@ export default async function GreenhouseDetailPage({ params }: PageProps) {
 
   if (!detailRes.data) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-        <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">
-          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" aria-hidden="true" />
-          <div className="space-y-3">
-            <p className="font-semibold">
-              {detailRes.error ?? "Gagal memuat data greenhouse."}
-            </p>
-            <Link
-              href="/"
-              className="inline-block rounded-xl bg-primer px-4 py-2 text-xs font-semibold text-white hover:bg-primer-hover"
-            >
-              Kembali ke Beranda
-            </Link>
+      <div className="bg-latar py-12">
+        <div className="mx-auto max-w-2xl px-4 sm:px-6">
+          <div className="flex items-start gap-3 rounded-besar bg-status-perhatian-bg p-6 text-sm text-status-perhatian shadow-kartu">
+            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+            <div className="space-y-4">
+              <p className="font-bold">
+                {detailRes.error ?? "Gagal memuat data greenhouse."}
+              </p>
+              <Link
+                href="/"
+                className="inline-flex min-h-sentuh items-center rounded-pill bg-primer px-5 py-2.5 text-xs font-bold text-teks-terbalik shadow-kartu transition-colors duration-lembut hover:bg-primer-hover"
+              >
+                Kembali ke Beranda
+              </Link>
+            </div>
           </div>
         </div>
       </div>
@@ -59,11 +65,16 @@ export default async function GreenhouseDetailPage({ params }: PageProps) {
     name: gh.name,
   }));
 
+  const sensorRanges = loadSensorRanges();
+  const availableImages = getAvailablePortalImages();
+
   return (
     <GreenhouseDetailClient
       initialGreenhouse={detailRes.data}
       siblingGreenhouses={siblings}
       cacheTtlSeconds={listRes.data?.cache_ttl_seconds ?? 30}
+      sensorRanges={sensorRanges}
+      availableImages={availableImages}
     />
   );
 }

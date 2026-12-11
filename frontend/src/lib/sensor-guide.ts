@@ -1,5 +1,25 @@
+import type { PortalImageKey } from "@/lib/images";
 import type { SensorRangeMap, SensorRangeThreshold } from "@/lib/sensor-ranges";
 import type { GreenhouseStatus, SensorReading } from "@/types/greenhouse";
+
+export const GREENHOUSE_DESCRIPTIONS: Record<string, string> = {
+  gh1: "Area budidaya sayuran daun segar seperti selada dan pakcoy dengan aliran air nutrisi yang bersih.",
+  gh2: "Zona tanaman produktif dengan naungan sejuk dan pemantauan kualitas air sepanjang hari.",
+  gh3: "Ruang perawatan tanaman hidroponik dari tahap bibit hingga siap dipetik oleh pengunjung.",
+};
+
+export function resolveGreenhouseImageKey(ghId: string): PortalImageKey {
+  if (ghId === "gh1") return "gh1.jpg";
+  if (ghId === "gh2") return "gh2.jpg";
+  return "gh3.jpg";
+}
+
+export function openTanyaKebun(question?: string): void {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(
+    new CustomEvent("buka-tanya-kebun", { detail: { question } })
+  );
+}
 
 export interface SensorGuideInfo {
   key: string;
@@ -54,6 +74,20 @@ export const SENSOR_GUIDE_MAP: Record<string, SensorGuideInfo> = {
 };
 
 export type SensorStatusLevel = "normal" | "perhatian" | "bahaya" | "offline";
+
+export const SENSOR_STATUS_PILL_STYLES: Record<SensorStatusLevel, string> = {
+  normal: "bg-status-normal-bg text-status-normal",
+  perhatian: "bg-status-perhatian-bg text-status-perhatian",
+  bahaya: "bg-status-bahaya-bg text-status-bahaya",
+  offline: "bg-status-offline-bg text-status-offline",
+};
+
+export const SENSOR_STATUS_DOT_STYLES: Record<SensorStatusLevel, string> = {
+  normal: "bg-status-normal-titik",
+  perhatian: "bg-status-perhatian-titik",
+  bahaya: "bg-status-bahaya-titik",
+  offline: "bg-teks-sekunder",
+};
 
 export interface SensorHealthEvaluation {
   tone: "ideal" | "perhatian" | "offline";

@@ -21,10 +21,14 @@ import { PhotoOrPlaceholder } from "@/components/PhotoOrPlaceholder";
 import { RevealSection } from "@/components/RevealSection";
 import { StatusBadge } from "@/components/StatusBadge";
 import { fetchGreenhousesClient } from "@/lib/api";
-import type { AvailableImagesMap, PortalImageKey } from "@/lib/images";
+import type { AvailableImagesMap } from "@/lib/images";
 import {
+  GREENHOUSE_DESCRIPTIONS,
+  SENSOR_STATUS_DOT_STYLES,
+  SENSOR_STATUS_PILL_STYLES,
+  openTanyaKebun,
+  resolveGreenhouseImageKey,
   summarizeGreenhouseCondition,
-  type SensorStatusLevel,
 } from "@/lib/sensor-guide";
 import type { SensorRangeMap } from "@/lib/sensor-ranges";
 import type { GreenhouseListResponse } from "@/types/greenhouse";
@@ -35,26 +39,6 @@ interface GreenhouseOverviewClientProps {
   sensorRanges: SensorRangeMap;
   availableImages: AvailableImagesMap;
 }
-
-const GREENHOUSE_DESCRIPTIONS: Record<string, string> = {
-  gh1: "Area budidaya sayuran daun segar seperti selada dan pakcoy dengan aliran air nutrisi yang bersih.",
-  gh2: "Zona tanaman produktif dengan naungan sejuk dan pemantauan kualitas air sepanjang hari.",
-  gh3: "Ruang perawatan tanaman hidroponik dari tahap bibit hingga siap dipetik oleh pengunjung.",
-};
-
-const CONDITION_PILL_STYLES: Record<SensorStatusLevel, string> = {
-  normal: "bg-status-normal-bg text-status-normal",
-  perhatian: "bg-status-perhatian-bg text-status-perhatian",
-  bahaya: "bg-status-bahaya-bg text-status-bahaya",
-  offline: "bg-status-offline-bg text-status-offline",
-};
-
-const CONDITION_DOT_STYLES: Record<SensorStatusLevel, string> = {
-  normal: "bg-status-normal-titik",
-  perhatian: "bg-status-perhatian-titik",
-  bahaya: "bg-status-bahaya-titik",
-  offline: "bg-teks-sekunder",
-};
 
 const STRIP_INFO = [
   { label: "3 Greenhouse", icon: Sprout },
@@ -99,18 +83,6 @@ const CONTOH_PERTANYAAN_BERANDA = [
   "Mengapa hidroponik tidak memakai tanah?",
   "Apa arti nilai pH dan TDS bagi tanaman?",
 ];
-
-function openTanyaKebun(question?: string) {
-  window.dispatchEvent(
-    new CustomEvent("buka-tanya-kebun", { detail: { question } })
-  );
-}
-
-function resolveGreenhouseImageKey(ghId: string): PortalImageKey {
-  if (ghId === "gh1") return "gh1.jpg";
-  if (ghId === "gh2") return "gh2.jpg";
-  return "gh3.jpg";
-}
 
 export function GreenhouseOverviewClient({
   initialData,
@@ -293,12 +265,12 @@ export function GreenhouseOverviewClient({
 
                         <div
                           className={`inline-flex items-center gap-2 rounded-pill px-3.5 py-1.5 text-xs font-semibold ${
-                            CONDITION_PILL_STYLES[summary.level]
+                            SENSOR_STATUS_PILL_STYLES[summary.level]
                           }`}
                         >
                           <span
                             className={`h-2 w-2 rounded-full ${
-                              CONDITION_DOT_STYLES[summary.level]
+                              SENSOR_STATUS_DOT_STYLES[summary.level]
                             }`}
                             aria-hidden="true"
                           />
