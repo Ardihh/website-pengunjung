@@ -2,14 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-  Bot,
-  MessageSquare,
+  MessageCircle,
   RotateCcw,
   Send,
   ShieldAlert,
   Sprout,
   X,
 } from "lucide-react";
+import { ChatMessageBody } from "@/components/ChatMessageBody";
 import { sendChatMessageClient } from "@/lib/api";
 
 interface ChatBubble {
@@ -41,13 +41,13 @@ export function TanyaKebunWidget() {
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [activeMode, setActiveMode] = useState<string>("Guardrail Aktif");
+  const [activeMode, setActiveMode] = useState<string>("Mode Aktif");
   const [sessionId, setSessionId] = useState<string>(() => createSessionId());
   const [messages, setMessages] = useState<ChatBubble[]>([
     {
       id: "welcome",
       role: "assistant",
-      text: "Halo! Saya Tanya Kebun, pemandu catatan lapangan PD Agro Selaparang. Silakan ajukan pertanyaan seputar hidroponik atau pilih contoh pertanyaan di bawah ini.",
+      text: "Halo! Saya pemandu Tanya Kebun di PD Agro Selaparang. Silakan tanya seputar tanaman hidroponik atau pilih pertanyaan di bawah ini.",
     },
   ]);
 
@@ -122,56 +122,56 @@ export function TanyaKebunWidget() {
       {
         id: `welcome_${Date.now()}`,
         role: "assistant",
-        text: "Sesi baru dimulai. Ada yang ingin ditanyakan seputar kebun hidroponik PD Agro Selaparang?",
+        text: "Percakapan baru dimulai. Ada yang ingin Anda tanyakan seputar greenhouse hidroponik PD Agro Selaparang?",
       },
     ]);
   };
 
   return (
     <>
-      {/* Tombol mengambang di kanan bawah (target sentuh >= 44px) */}
+      {/* Tombol mengambang bulat berikon + label (target sentuh >= 44px) */}
       {!isOpen && (
         <button
           type="button"
           onClick={() => setIsOpen(true)}
           aria-label="Buka asisten chat Tanya Kebun"
-          className="fixed bottom-4 right-4 z-50 inline-flex min-h-sentuh items-center gap-2 rounded-xl border border-primer bg-primer px-4 py-2.5 text-sm font-semibold text-[#F6F1E7] transition-colors duration-halus hover:bg-primer-hover sm:bottom-6 sm:right-6"
+          className="fixed bottom-4 right-4 z-50 inline-flex min-h-sentuh items-center gap-2.5 rounded-pill bg-primer px-5 py-3 text-sm font-bold text-teks-terbalik shadow-mengambang transition-colors duration-lembut hover:bg-primer-hover sm:bottom-6 sm:right-6"
         >
-          <MessageSquare className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <MessageCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
           <span>Tanya Kebun</span>
         </button>
       )}
 
-      {/* Di HP: bottom sheet; di desktop: panel samping */}
+      {/* Di HP: bottom sheet hampir layar penuh; di desktop: panel samping */}
       {isOpen && (
         <>
           <div
             onClick={() => setIsOpen(false)}
             aria-hidden="true"
-            className="fixed inset-0 z-40 bg-[#0d150e]/45 sm:hidden"
+            className="fixed inset-0 z-40 bg-teks opacity-40 sm:hidden"
           />
 
           <aside
             aria-label="Asisten Chat Tanya Kebun"
-            className="fixed inset-x-0 bottom-0 z-50 flex h-[82vh] max-h-[640px] flex-col overflow-hidden rounded-t-xl border-t border-batas bg-latar-kartu sm:inset-y-4 sm:left-auto sm:right-4 sm:h-auto sm:max-h-none sm:w-[400px] sm:rounded-xl sm:border"
+            className="fixed inset-x-0 bottom-0 z-50 flex h-[90dvh] max-h-[calc(100dvh-1rem)] flex-col overflow-hidden rounded-t-besar bg-latar-kartu shadow-mengambang sm:inset-y-5 sm:left-auto sm:right-5 sm:h-auto sm:max-h-none sm:w-[410px] sm:rounded-besar"
           >
-            {/* Header sederhana tanpa gradien */}
-            <div className="flex items-center justify-between gap-2 border-b border-batas bg-latar-aksen px-4 py-3">
-              <div className="flex min-w-0 items-center gap-2.5">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primer text-[#F6F1E7]">
-                  <Sprout className="h-4 w-4" aria-hidden="true" />
+            {/* Header hijau dengan teks putih */}
+            <div className="flex items-center justify-between gap-2 bg-primer px-4 py-3.5 text-teks-terbalik">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primer-hover text-teks-terbalik">
+                  <Sprout className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div className="min-w-0 text-left">
-                  <div className="flex items-center gap-2">
-                    <h2 className="truncate text-base font-semibold text-teks">
+                  <div className="flex items-center gap-1.5">
+                    <h2 className="shrink-0 text-base font-extrabold text-teks-terbalik">
                       Tanya Kebun
                     </h2>
-                    <span className="rounded-md border border-batas bg-latar-kartu px-2 py-0.5 text-[10px] font-semibold text-teks-sekunder">
+                    <span className="shrink-0 whitespace-nowrap rounded-pill bg-primer-hover px-2 py-0.5 text-[10px] font-bold text-teks-terbalik">
                       {activeMode}
                     </span>
                   </div>
-                  <p className="truncate text-[11px] text-teks-sekunder">
-                    Catatan Agrowisata • Baca-Saja
+                  <p className="truncate text-xs text-latar-lembut">
+                    Pemandu Agrowisata • Baca-Saja
                   </p>
                 </div>
               </div>
@@ -182,7 +182,7 @@ export function TanyaKebunWidget() {
                   onClick={handleReset}
                   title="Mulai percakapan baru"
                   aria-label="Mulai percakapan baru"
-                  className="inline-flex min-h-sentuh min-w-sentuh items-center justify-center rounded-lg text-teks-sekunder transition-colors duration-halus hover:bg-latar-kartu hover:text-teks"
+                  className="inline-flex min-h-sentuh min-w-sentuh items-center justify-center rounded-full text-teks-terbalik transition-colors duration-lembut hover:bg-primer-hover"
                 >
                   <RotateCcw className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -190,75 +190,101 @@ export function TanyaKebunWidget() {
                   type="button"
                   onClick={() => setIsOpen(false)}
                   aria-label="Tutup chat Tanya Kebun"
-                  className="inline-flex min-h-sentuh min-w-sentuh items-center justify-center rounded-lg text-teks-sekunder transition-colors duration-halus hover:bg-latar-kartu hover:text-teks"
+                  className="inline-flex min-h-sentuh min-w-sentuh items-center justify-center rounded-full text-teks-terbalik transition-colors duration-lembut hover:bg-primer-hover"
                 >
-                  <X className="h-4 w-4" aria-hidden="true" />
+                  <X className="h-5 w-5" aria-hidden="true" />
                 </button>
               </div>
             </div>
 
             {/* Area Percakapan */}
-            <div className="flex-1 space-y-3 overflow-y-auto bg-latar-lembut p-4">
-              {messages.map((msg) => (
-                <div
-                  key={msg.id}
-                  className={`flex ${
-                    msg.role === "user" ? "justify-end" : "justify-start"
-                  }`}
-                >
+            <div className="flex-1 space-y-3.5 overflow-y-auto bg-latar-lembut p-4">
+              {messages.map((msg) => {
+                const isUser = msg.role === "user";
+                const isError = msg.role === "error";
+
+                return (
                   <div
-                    className={`max-w-[85%] rounded-xl px-3.5 py-2.5 text-left text-xs leading-relaxed sm:text-sm ${
-                      msg.role === "user"
-                        ? "bg-primer text-[#F6F1E7]"
-                        : msg.role === "error"
-                          ? "border border-status-perhatian-border bg-status-perhatian-bg text-status-perhatian"
-                          : "border border-batas bg-latar-kartu text-teks"
+                    key={msg.id}
+                    className={`flex items-end gap-2 ${
+                      isUser ? "justify-end" : "justify-start"
                     }`}
                   >
-                    {msg.role === "assistant" && (
-                      <div className="mb-1 flex items-center justify-between gap-2 text-[11px] font-semibold text-primer-teks">
-                        <span className="flex items-center gap-1">
-                          <Bot className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Tanya Kebun</span>
-                        </span>
-                        {msg.blockedByLayer && (
-                          <span className="inline-flex items-center gap-1 rounded-md border border-status-perhatian-border bg-status-perhatian-bg px-1.5 py-0.5 text-[10px] font-semibold text-status-perhatian">
+                    {!isUser && (
+                      <span
+                        aria-hidden="true"
+                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full shadow-kartu ${
+                          isError
+                            ? "bg-status-perhatian-bg text-status-perhatian"
+                            : "bg-primer-lembut text-primer-teks"
+                        }`}
+                      >
+                        <Sprout className="h-3.5 w-3.5" />
+                      </span>
+                    )}
+
+                    <div
+                      className={`max-w-[82%] rounded-besar px-4 py-3 text-left text-xs shadow-kartu sm:text-sm ${
+                        isUser
+                          ? "rounded-br-sm bg-primer text-teks-terbalik"
+                          : isError
+                            ? "rounded-bl-sm bg-status-perhatian-bg text-status-perhatian"
+                            : "rounded-bl-sm bg-latar-kartu text-teks"
+                      }`}
+                    >
+                      {msg.role === "assistant" && msg.blockedByLayer && (
+                        <div className="mb-1.5 flex items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1 rounded-pill bg-status-perhatian-bg px-2.5 py-0.5 text-[10px] font-bold text-status-perhatian">
                             <ShieldAlert className="h-3 w-3" aria-hidden="true" />
-                            Dibatasi
+                            Topik Dibatasi
                           </span>
-                        )}
-                      </div>
-                    )}
-                    <p className="whitespace-pre-wrap break-words">{msg.text}</p>
-                    {msg.meta && (
-                      <p className="mt-1.5 text-[10px] text-teks-sekunder">{msg.meta}</p>
-                    )}
+                        </div>
+                      )}
+
+                      <ChatMessageBody text={msg.text} isUserBubble={isUser} />
+
+                      {msg.meta && (
+                        <p
+                          className={`mt-1.5 text-[10px] ${
+                            isUser ? "text-latar-lembut" : "text-teks-sekunder"
+                          }`}
+                        >
+                          {msg.meta}
+                        </p>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
 
               {/* Indikator mengetik halus */}
               {isLoading && (
-                <div className="flex justify-start">
+                <div className="flex items-end justify-start gap-2">
+                  <span
+                    aria-hidden="true"
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primer-lembut text-primer-teks shadow-kartu"
+                  >
+                    <Sprout className="h-3.5 w-3.5" />
+                  </span>
                   <div
                     aria-live="polite"
-                    className="inline-flex items-center gap-2 rounded-xl border border-batas bg-latar-kartu px-3.5 py-2.5 text-xs text-teks-sekunder"
+                    className="inline-flex items-center gap-2.5 rounded-besar rounded-bl-sm bg-latar-kartu px-4 py-3 text-xs text-teks-sekunder shadow-kartu"
                   >
                     <span className="flex items-center gap-1" aria-hidden="true">
                       <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primer-teks" />
                       <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primer-teks [animation-delay:150ms]" />
                       <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primer-teks [animation-delay:300ms]" />
                     </span>
-                    <span>Sedang menulis catatan...</span>
+                    <span>Sedang menyiapkan jawaban...</span>
                   </div>
                 </div>
               )}
 
               {/* Contoh Pertanyaan Siap Klik */}
               {messages.length <= 2 && !isLoading && (
-                <div className="space-y-2 border-t border-batas-halus pt-3 text-left">
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-teks-sekunder">
-                    Contoh pertanyaan siap klik
+                <div className="space-y-2.5 pt-2 text-left">
+                  <p className="text-[11px] font-bold uppercase tracking-wide text-teks-sekunder">
+                    Pertanyaan cepat
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {CONTOH_PERTANYAAN.map((q) => (
@@ -266,7 +292,7 @@ export function TanyaKebunWidget() {
                         key={q}
                         type="button"
                         onClick={() => void submitQuestion(q)}
-                        className="min-h-sentuh rounded-lg border border-batas bg-latar-kartu px-3 py-2 text-left text-xs font-medium text-teks transition-colors duration-halus hover:border-primer hover:text-primer-teks"
+                        className="inline-flex min-h-sentuh items-center rounded-pill bg-latar-kartu px-4 py-2 text-left text-xs font-semibold text-teks shadow-kartu transition-colors duration-lembut hover:bg-primer-lembut hover:text-primer-teks"
                       >
                         {q}
                       </button>
@@ -284,22 +310,22 @@ export function TanyaKebunWidget() {
                 e.preventDefault();
                 void submitQuestion(input);
               }}
-              className="flex items-center gap-2 border-t border-batas bg-latar-kartu p-3"
+              className="flex items-center gap-2 border-t border-batas-halus bg-latar-kartu p-3"
             >
               <input
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Tulis pertanyaan tentang kebun..."
+                placeholder="Tulis pertanyaan seputar kebun..."
                 maxLength={1000}
                 disabled={isLoading}
-                className="min-h-sentuh flex-1 rounded-lg border border-batas bg-latar-lembut px-3.5 py-2 text-xs text-teks placeholder:text-teks-sekunder focus:border-primer focus:outline-none sm:text-sm"
+                className="min-h-sentuh flex-1 rounded-pill border border-batas bg-latar-lembut px-4 py-2 text-xs text-teks placeholder:text-teks-sekunder focus:border-primer focus:outline-none sm:text-sm"
               />
               <button
                 type="submit"
                 disabled={isLoading || !input.trim()}
                 aria-label="Kirim pertanyaan"
-                className="inline-flex min-h-sentuh min-w-sentuh shrink-0 items-center justify-center rounded-lg bg-primer text-[#F6F1E7] transition-colors duration-halus hover:bg-primer-hover disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex min-h-sentuh min-w-sentuh shrink-0 items-center justify-center rounded-full bg-primer text-teks-terbalik shadow-kartu transition-colors duration-lembut hover:bg-primer-hover disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Send className="h-4 w-4" aria-hidden="true" />
               </button>
